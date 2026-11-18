@@ -28,7 +28,15 @@ export function formatPostTime(createdAt: string) {
 
 export function formatFullDate(createdAt: string) {
   return new Intl.DateTimeFormat("en-US", {
-    dateStyle: "full",
-    timeStyle: "short",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   }).format(new Date(createdAt));
+}
+
+/** Link to a user's profile; falls back to the own-profile redirect */
+export function profileHref(id?: string | null) {
+  return id ? `/profile/${id}` : "/profile";
 }

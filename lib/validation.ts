@@ -1,0 +1,38 @@
+export const MAX_CONTENT_LENGTH = 2000;
+// Vercel rejects request bodies above ~4.5MB, so stay below it
+export const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
+export const ALLOWED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+];
+
+/** Returns an error message, or null when the input is valid */
+export function validatePostInput(content: string, image: File | null) {
+  if (!content && !image) return "Write something or add a photo.";
+
+  if (content.length > MAX_CONTENT_LENGTH)
+    return `Posts can be at most ${MAX_CONTENT_LENGTH} characters.`;
+
+  if (image) {
+    if (!ALLOWED_IMAGE_TYPES.includes(image.type))
+      return "Only JPG, PNG, WebP or GIF images are allowed.";
+
+    if (image.size > MAX_IMAGE_SIZE) return "The image must be under 4 MB.";
+  }
+
+  return null;
+}
+
+export const MAX_COMMENT_LENGTH = 1000;
+
+/** Returns an error message, or null when the comment is valid */
+export function validateComment(content: string) {
+  if (!content) return "Write a comment first.";
+
+  if (content.length > MAX_COMMENT_LENGTH)
+    return `Comments can be at most ${MAX_COMMENT_LENGTH} characters.`;
+
+  return null;
+}
