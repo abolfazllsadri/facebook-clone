@@ -1,11 +1,11 @@
 "use client";
 
-import SpinnerMini from "@/components/SpinnerMini";
-import type { SearchPost } from "@/lib/types";
-import { formatPostTime } from "@/lib/utils";
-import { MagnifyingGlassIcon as SearchIcon } from "@heroicons/react/24/outline";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { MagnifyingGlassIcon as SearchIcon } from "@heroicons/react/24/outline";
+import { formatPostTime } from "@/lib/utils";
+import Spinner from "@/components/ui/Spinner";
+import type { SearchPost } from "@/lib/types";
 
 type SearchResultsProps = {
   query: string;
@@ -29,7 +29,7 @@ export default function SearchResults({
 
   return (
     <div className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto px-2 py-4">
-      {isLoading && <SpinnerMini />}
+      {isLoading && <Spinner />}
 
       {!isLoading && results.length === 0 && query.length > 0 && (
         <p className="text-center text-[15px] text-gray-500">No posts found</p>

@@ -1,4 +1,4 @@
-import GoogleLogo from "@/components/login/GoogleLogo";
+import GoogleLogo from "@/components/auth/GoogleLogo";
 
 export default function GoogleButton() {
   return (

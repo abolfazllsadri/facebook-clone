@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
-import Logo from "@/components/Logo";
-import LoginForm from "@/components/login/LoginForm";
+import Logo from "@/components/ui/Logo";
+import LoginForm from "@/components/auth/LoginForm";
 
 export default async function LoginPage() {
   const session = await auth();

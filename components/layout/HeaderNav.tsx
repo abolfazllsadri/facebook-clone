@@ -1,8 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { navItems } from "@/lib/data";
-import HeaderItem from "@/components/header/HeaderItem";
+import { navItems } from "@/lib/nav-items";
+import HeaderItem from "@/components/layout/HeaderItem";
 
 export default function HeaderNav() {
   const pathname = usePathname();

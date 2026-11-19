@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import ErrorState from "@/components/ErrorState";
+import ErrorState from "@/components/ui/ErrorState";
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 
 export default function PostsError() {

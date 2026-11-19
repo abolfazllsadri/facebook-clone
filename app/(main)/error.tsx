@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
-import ErrorState from "@/components/ErrorState";
+import ErrorState from "@/components/ui/ErrorState";
 
 type ErrorProps = {
   reset: () => void;

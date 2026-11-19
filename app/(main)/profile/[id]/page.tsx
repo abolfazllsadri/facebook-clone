@@ -3,7 +3,7 @@ import { logout } from "@/lib/actions/auth";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { getAuthors } from "@/lib/data-service/users";
-import Avatar from "@/components/Avatar";
+import Avatar from "@/components/ui/Avatar";
 import Posts from "@/components/posts/Posts";
 import type { Metadata } from "next";
 

@@ -11,8 +11,8 @@ import {
   SunIcon,
   UserIcon,
 } from "@heroicons/react/24/outline";
-import Avatar from "@/components/Avatar";
-import Tooltip from "@/components/Tooltip";
+import Avatar from "@/components/ui/Avatar";
+import Tooltip from "@/components/ui/Tooltip";
 import { profileHref } from "@/lib/utils";
 import type { User } from "@/lib/types";
 

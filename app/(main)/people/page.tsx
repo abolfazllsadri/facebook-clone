@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
-import ErrorState from "@/components/ErrorState";
-import PersonLink from "@/components/PersonLink";
+import ErrorState from "@/components/ui/ErrorState";
+import PersonLink from "@/components/people/PersonLink";
 import { getRecentUsers } from "@/lib/data-service/users";
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";

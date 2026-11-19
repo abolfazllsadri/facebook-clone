@@ -6,7 +6,7 @@ import {
   MagnifyingGlassIcon as SearchIcon,
 } from "@heroicons/react/24/outline";
 
-import Logo from "@/components/Logo";
+import Logo from "@/components/ui/Logo";
 import SearchInput from "@/components/search/SearchInput";
 import SearchResults from "@/components/search/SearchResults";
 import type { SearchPost } from "@/lib/types";

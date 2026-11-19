@@ -1,8 +1,8 @@
 import { Inter } from "next/font/google";
-import type { Viewport } from "next";
+import ThemeProvider from "@/components/providers/ThemeProvider";
+import ThemedToaster from "@/components/providers/ThemedToaster";
 import "@/app/globals.css";
-import ThemeProvider from "@/components/ThemeProvider";
-import ThemedToaster from "@/components/ThemedToaster";
+import type { Viewport } from "next";
 
 const inter = Inter({
   subsets: ["latin"],

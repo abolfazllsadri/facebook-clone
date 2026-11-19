@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
-import SidebarNav from "@/components/sidebar/SidebarNav";
+import SidebarNav from "@/components/layout/SidebarNav";
 
-export default async function Sidebar() {
+export default async function LeftSidebar() {
   const session = await auth();
 
   return (

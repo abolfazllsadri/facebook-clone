@@ -14,14 +14,12 @@ import type { Dispatch, SetStateAction } from "react";
 type ModalProps = {
   user: User;
   isOpen: boolean;
-  handleToggle: Dispatch<SetStateAction<boolean>>;
+  onClose: () => void;
 };
 
-function CreatePostModal({ isOpen, handleToggle, user }: ModalProps) {
-  const onClose = () => handleToggle(false);
-
+function CreatePostModal({ isOpen, onClose, user }: ModalProps) {
   return (
-    <Dialog open={isOpen} onClose={handleToggle} className="relative z-300">
+    <Dialog open={isOpen} onClose={onClose} className="relative z-300">
       <DialogBackdrop
         transition
         className="bg-surface/70 fixed inset-0 backdrop-blur-sm transition duration-200 ease-out data-closed:opacity-0"

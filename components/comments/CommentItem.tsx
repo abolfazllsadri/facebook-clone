@@ -3,7 +3,7 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import { deleteComment } from "@/lib/actions/comment";
 import { profileHref } from "@/lib/utils";
-import Avatar from "@/components/Avatar";
+import Avatar from "@/components/ui/Avatar";
 import PostTime from "@/components/posts/PostTime";
 import type { PostComment } from "@/lib/types";
 

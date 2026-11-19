@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Avatar from "@/components/Avatar";
+import Avatar from "@/components/ui/Avatar";
 import PostTime from "@/components/posts/PostTime";
 import { profileHref } from "@/lib/utils";
 import type { Author } from "@/lib/types";

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import ErrorState from "@/components/ErrorState";
+import ErrorState from "@/components/ui/ErrorState";
 import { UserIcon } from "@heroicons/react/24/outline";
 
 export default function NotFound() {

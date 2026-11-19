@@ -1,4 +1,4 @@
-export default function SpinnerMini() {
+export default function Spinner() {
   return (
     <div role="status" className="flex flex-col items-center">
       <svg

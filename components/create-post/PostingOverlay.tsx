@@ -1,4 +1,4 @@
-export default function ModalLoading() {
+export default function PostingOverlay() {
   return (
     <div className="bg-surface/50 absolute inset-0 z-400 flex flex-col items-center justify-center gap-1.5 rounded-lg select-none">
       <div className="flex items-center gap-2">

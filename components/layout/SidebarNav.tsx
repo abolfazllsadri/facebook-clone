@@ -1,9 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import ProfileNavItem from "@/components/header/ProfileNavItem";
-import SidebarItem from "@/components/sidebar/SidebarItem";
-import { navItems } from "@/lib/data";
+import ProfileNavItem from "@/components/layout/ProfileNavItem";
+import SidebarItem from "@/components/layout/SidebarItem";
+import { navItems } from "@/lib/nav-items";
 import type { User } from "@/lib/types";
 
 export default function SidebarNav({ user }: { user: User }) {

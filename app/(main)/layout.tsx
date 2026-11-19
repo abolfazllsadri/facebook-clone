@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import Sidebar from "@/components/sidebar/Sidebar";
-import Header from "@/components/header/Header";
-import RightSidebar from "@/components/RightSidebar";
-import MobileNav from "@/components/MobileNav";
+import LeftSidebar from "@/components/layout/LeftSidebar";
+import Header from "@/components/layout/Header";
+import PeopleSidebar from "@/components/layout/PeopleSidebar";
+import MobileNav from "@/components/layout/MobileNav";
 
 export const metadata: Metadata = {
   title: {
@@ -24,9 +24,9 @@ export default async function MainLayout({ children }: LayoutProps<"/">) {
       <Header />
 
       <div className="mx-auto flex w-full max-w-384 gap-3 pt-14 lg:gap-4">
-        <Sidebar />
+        <LeftSidebar />
         <main className="min-w-0 flex-1">{children}</main>
-        <RightSidebar />
+        <PeopleSidebar />
       </div>
 
       {/* Mobile-only bottom navigation */}

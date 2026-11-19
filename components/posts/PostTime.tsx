@@ -1,6 +1,6 @@
 "use client";
 
-import Tooltip from "@/components/Tooltip";
+import Tooltip from "@/components/ui/Tooltip";
 import { formatFullDate, formatPostTime } from "@/lib/utils";
 
 export default function PostTime({ createdAt }: { createdAt: string }) {

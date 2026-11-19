@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
-import HeaderNav from "@/components/header/HeaderNav";
-import ProfileDropdown from "@/components/header/ProfileDropdown";
+import HeaderNav from "@/components/layout/HeaderNav";
+import ProfileDropdown from "@/components/layout/ProfileDropdown";
 import SearchBox from "@/components/search/SearchBox";
 
 export default async function Header() {

@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { getComments } from "@/lib/actions/comment";
-import CommentForm from "@/components/posts/CommentForm";
-import CommentItem from "@/components/posts/CommentItem";
+import CommentForm from "@/components/comments/CommentForm";
+import CommentItem from "@/components/comments/CommentItem";
 import type { PostComment, User } from "@/lib/types";
 
 type PostCommentsProps = {
@@ -11,7 +11,7 @@ type PostCommentsProps = {
   currentUser: User;
 };
 
-export default function CommentsList({
+export default function CommentSection({
   postId,
   currentUser,
 }: PostCommentsProps) {

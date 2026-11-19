@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { profileHref } from "@/lib/utils";
-import Avatar from "@/components/Avatar";
+import Avatar from "@/components/ui/Avatar";
 import { Author } from "@/lib/types";
 
 export default function PersonLink({ user }: { user: Author }) {

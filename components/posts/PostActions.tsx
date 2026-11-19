@@ -8,7 +8,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { HandThumbUpIcon as LikeIcon } from "@heroicons/react/24/solid";
 import { setLike } from "@/lib/actions/like";
-import CommentsList from "@/components/posts/CommentsList";
+import CommentSection from "@/components/posts/CommentSection";
 import type { Post, User } from "@/lib/types";
 
 type PostActionsProps = {
@@ -104,7 +104,7 @@ export default function PostActions({ post, currentUser }: PostActionsProps) {
       </div>
 
       {isCommentsOpen && currentUser && (
-        <CommentsList postId={id} currentUser={currentUser} />
+        <CommentSection postId={id} currentUser={currentUser} />
       )}
     </>
   );

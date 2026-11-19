@@ -7,9 +7,9 @@ import { toast } from "sonner";
 
 import { createPost } from "@/lib/actions/post";
 import { validateImage, validatePostInput } from "@/lib/validation";
-import UserInfo from "@/components/UserInfo";
+import UserInfo from "@/components/ui/UserInfo";
 import EmojiPicker from "@/components/create-post/EmojiPicker";
-import ModalLoading from "@/components/create-post/ModalLoading";
+import PostingOverlay from "@/components/create-post/PostingOverlay";
 import PhotoButton from "@/components/create-post/PhotoButton";
 import type { User } from "@/lib/types";
 
@@ -85,7 +85,7 @@ export default function CreatePostForm({ user, onClose }: CreatePostFormProps) {
 
   return (
     <>
-      {isPending && <ModalLoading />}
+      {isPending && <PostingOverlay />}
 
       <form className="flex min-h-0 flex-1 flex-col" onSubmit={handleSubmit}>
         <div className="min-h-0 flex-1 overflow-y-auto p-4">

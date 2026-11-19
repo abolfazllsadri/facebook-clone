@@ -1,6 +1,6 @@
 "use client";
 
-import Tooltip from "@/components/Tooltip";
+import Tooltip from "@/components/ui/Tooltip";
 import { Popover, PopoverButton, PopoverPanel } from "@headlessui/react";
 import { FaceSmileIcon as EmojiIcon } from "@heroicons/react/24/outline";
 import dynamic from "next/dynamic";

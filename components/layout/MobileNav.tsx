@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { profileHref } from "@/lib/utils";
-import { navItems } from "@/lib/data";
-import Avatar from "@/components/Avatar";
+import { navItems } from "@/lib/nav-items";
+import Avatar from "@/components/ui/Avatar";
 import type { User } from "@/lib/types";
 
 const linkClasses =
