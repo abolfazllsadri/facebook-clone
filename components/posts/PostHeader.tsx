@@ -1,46 +1,40 @@
-import Avatar from "@/components/Avatar";
-import Tooltip from "@/components/Tooltip";
-import type { User } from "@/lib/types";
-import { formatFullDate, formatPostTime } from "@/lib/utils";
-import { GlobeAltIcon as EarthIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
+import Avatar from "@/components/Avatar";
+import PostTime from "@/components/posts/PostTime";
+import { profileHref } from "@/lib/utils";
+import type { Author } from "@/lib/types";
 
 type PostHeaderProps = {
-  user: User;
+  user: Author | null;
   createdAt: string;
 };
 
 export default function PostHeader({ user, createdAt }: PostHeaderProps) {
+  const name = user?.name || "Unknown user";
+
   return (
-    <div className="flex items-center justify-between p-3">
-      <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 p-3 pr-12">
+      {user ? (
+        <Link href={profileHref(user.id)}>
+          <Avatar user={user} />
+        </Link>
+      ) : (
         <Avatar user={user} />
+      )}
 
-        <div className="flex flex-col gap-0.5 leading-none">
-          <h3 className="text-[15px] font-semibold text-gray-900">
-            <Link href="/profile" className="hover:underline">
-              {user?.name || ""}
+      <div className="flex min-w-0 flex-col gap-0.5 leading-none">
+        <h3 className="truncate text-[15px] font-semibold text-gray-900">
+          {user ? (
+            <Link href={profileHref(user.id)} className="hover:underline">
+              {name}
             </Link>
-          </h3>
+          ) : (
+            name
+          )}
+        </h3>
 
-          <div className="flex items-center gap-1 text-xs font-medium text-gray-500">
-            <Tooltip content={formatFullDate(createdAt)}>
-              <span className="cursor-pointer font-semibold hover:underline">
-                {formatPostTime(createdAt)}
-              </span>
-            </Tooltip>
-
-            <span className="text-lg leading-none font-semibold">·</span>
-
-            <Tooltip content="Public">
-              <button
-                type="button"
-                className="cursor-pointer rounded-full p-0.5 hover:bg-gray-300"
-              >
-                <EarthIcon className="h-3.5 w-3.5 stroke-2" />
-              </button>
-            </Tooltip>
-          </div>
+        <div className="text-xs font-medium text-gray-500">
+          <PostTime createdAt={createdAt} />
         </div>
       </div>
     </div>

@@ -1,11 +1,10 @@
-import type { User } from "@/lib/types";
-import defaultUser from "@/public/default-user.png";
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import Image from "next/image";
+import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import defaultUser from "@/public/default-user.png";
 
 type AvatarProps = {
-  user: User;
-  size?: "sm" | "md" | "lg";
+  user?: { name?: string | null; image?: string | null } | null;
+  size?: "sm" | "md" | "lg" | "xl";
   showChevron?: boolean;
   isOpen?: boolean;
 };
@@ -26,6 +25,11 @@ const sizes = {
     iconClass: "h-5 w-5",
     sizes: "56px",
   },
+  xl: {
+    avatarClass: "h-28 w-28",
+    iconClass: "h-6 w-6",
+    sizes: "112px",
+  },
 } as const;
 
 function Avatar({ user, showChevron, size = "md", isOpen }: AvatarProps) {
@@ -33,7 +37,7 @@ function Avatar({ user, showChevron, size = "md", isOpen }: AvatarProps) {
   const config = sizes[size];
 
   const avatarClasses = `relative ${config.avatarClass} cursor-pointer rounded-full transition active:scale-[0.96]`;
-  const iconClasses = `absolute -right-0.5 -bottom-0.5 z-50 ${config.iconClass} rounded-full border-3 border-white bg-gray-200 stroke-3 transition-transform ${
+  const iconClasses = `absolute -right-0.5 -bottom-0.5 z-50 ${config.iconClass} rounded-full border-3 border-surface bg-gray-200 stroke-3 transition-transform ${
     isOpen ? "rotate-180" : ""
   }`;
 
@@ -41,6 +45,7 @@ function Avatar({ user, showChevron, size = "md", isOpen }: AvatarProps) {
     <div className={avatarClasses}>
       <Image
         fill
+        preload
         src={profile}
         sizes={config.sizes}
         alt={`User ${user?.name ?? "logo"}`}

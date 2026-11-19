@@ -1,33 +1,39 @@
+import Image from "next/image";
 import PostActions from "@/components/posts/PostActions";
 import PostHeader from "@/components/posts/PostHeader";
 import PostMenu from "@/components/posts/PostMenu";
 import type { Post, User } from "@/lib/types";
-import Image from "next/image";
 
 type PostCardProps = {
   post: Post;
-  user: User;
+  currentUser?: User;
 };
 
-export default function PostCard({ post, user }: PostCardProps) {
-  const { id, content, imageId, createdAt } = post;
+export default function PostCard({ post, currentUser }: PostCardProps) {
+  const { id, content, imageId, createdAt, author } = post;
+  const isOwner = post.userId === currentUser?.id;
 
   return (
     <article
       id={`post-${id}`}
-      className="relative w-full max-w-full rounded-xl bg-white shadow-sm"
+      className="shadow-box bg-surface motion-safe:animate-fade-up relative w-full max-w-full rounded-xl"
     >
-      <div className="absolute top-2 right-2 z-50">
-        <PostMenu postId={id} />
-      </div>
+      {/* Only the owner sees the options menu */}
+      {isOwner && (
+        <div className="absolute top-2 right-2 z-50">
+          <PostMenu postId={id} />
+        </div>
+      )}
 
-      <PostHeader user={user} createdAt={createdAt} />
+      <PostHeader user={author} createdAt={createdAt} />
 
-      <div className="px-4 pb-4">
-        <p className="text-base leading-5 wrap-break-word whitespace-pre-wrap text-gray-900">
-          {content}
-        </p>
-      </div>
+      {content && (
+        <div className="px-4 pb-4">
+          <p className="text-base leading-5 wrap-break-word whitespace-pre-wrap text-gray-900">
+            {content}
+          </p>
+        </div>
+      )}
 
       {imageId && (
         <div className="relative flex aspect-4/3 max-h-125 w-full items-center justify-center overflow-hidden bg-gray-100">
@@ -39,16 +45,16 @@ export default function PostCard({ post, user }: PostCardProps) {
 
           {/* Main image */}
           <Image
-            src={`/api/images/${imageId}`}
-            alt="Post image"
             fill
+            alt="Post image"
+            src={`/api/images/${imageId}`}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 680px"
             className="relative z-10 object-contain"
           />
         </div>
       )}
 
-      <PostActions />
+      <PostActions post={post} currentUser={currentUser} />
     </article>
   );
 }

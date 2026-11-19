@@ -1,43 +1,31 @@
 import Link from "next/link";
-import type { ComponentType, SVGProps } from "react";
 
-type NavItemProps = {
+type HeroIcon = React.ComponentType<React.SVGProps<SVGSVGElement>>;
+
+type SidebarItemProps = {
+  href: string;
   label: string;
-  href?: string;
-  Icon?: ComponentType<SVGProps<SVGSVGElement>>;
+  icons: { solid: HeroIcon; outline: HeroIcon };
   isActive: boolean;
 };
 
-const navItemClasses =
-  "w-full group flex cursor-pointer items-center gap-3 rounded-tl-md rounded-bl-md px-2 py-3 text-base font-medium transition sm:hover:bg-blue-50 hover:text-blue-500";
+export default function SidebarItem({
+  href,
+  label,
+  icons,
+  isActive,
+}: SidebarItemProps) {
+  const Icon = isActive ? icons.solid : icons.outline;
 
-const iconClasses = "h-8 w-8 transition group-hover:text-blue-500";
-
-const labelClasses = "hidden sm:inline-block";
-
-function SidebarItem({ href, Icon, label, isActive }: NavItemProps) {
   return (
     <li>
-      {href ? (
-        <Link
-          href={href}
-          className={`${navItemClasses} ${isActive ? "sm:bg-blue-50 sm:text-blue-500" : "text-gray-600"}`}
-        >
-          {Icon && (
-            <Icon
-              className={`${iconClasses} ${isActive ? "text-blue-500" : "text-gray-400"}`}
-            />
-          )}
-          <span className={labelClasses}>{label}</span>
-        </Link>
-      ) : (
-        <button className={`${navItemClasses} text-gray-600`}>
-          {Icon && <Icon className={`${iconClasses} text-gray-400`} />}
-          <span className={labelClasses}>{label}</span>
-        </button>
-      )}
+      <Link
+        href={href}
+        className={`flex w-full items-center gap-3 rounded-lg px-2 py-3 text-base font-medium transition hover:bg-blue-50 hover:text-blue-500 ${isActive ? "bg-blue-50 text-blue-500" : "text-gray-600"}`}
+      >
+        <Icon className="h-8 w-8 shrink-0" />
+        <span>{label}</span>
+      </Link>
     </li>
   );
 }
-
-export default SidebarItem;

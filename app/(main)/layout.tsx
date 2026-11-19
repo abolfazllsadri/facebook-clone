@@ -6,10 +6,6 @@ import Header from "@/components/header/Header";
 import RightSidebar from "@/components/RightSidebar";
 import MobileNav from "@/components/MobileNav";
 
-type MainLayoutProps = {
-  children: React.ReactNode;
-};
-
 export const metadata: Metadata = {
   title: {
     template: "%s | Facebook Clone",
@@ -18,25 +14,23 @@ export const metadata: Metadata = {
   description: "This is a simple facebook clone website.",
 };
 
-export default async function MainLayout({ children }: MainLayoutProps) {
+export default async function MainLayout({ children }: LayoutProps<"/">) {
   const session = await auth();
 
   if (!session) redirect("/login");
 
   return (
-    <div className="flex h-dvh flex-col bg-gray-100">
+    <div className="min-h-dvh bg-gray-100">
       <Header />
 
-      <div className="mx-auto flex min-h-0 w-full max-w-384 flex-1 gap-3 pt-14 lg:gap-4">
+      <div className="mx-auto flex w-full max-w-384 gap-3 pt-14 lg:gap-4">
         <Sidebar />
-
-        <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
-
+        <main className="min-w-0 flex-1">{children}</main>
         <RightSidebar />
       </div>
 
       {/* Mobile-only bottom navigation */}
-      <MobileNav />
+      <MobileNav user={session.user} />
     </div>
   );
 }

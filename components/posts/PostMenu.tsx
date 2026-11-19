@@ -1,6 +1,6 @@
 "use client";
 
-import { deletePost } from "@/actions/post";
+import { deletePost } from "@/lib/actions/post";
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import {
   EllipsisHorizontalIcon as DotsIcon,
@@ -8,18 +8,19 @@ import {
 } from "@heroicons/react/24/outline";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { toast } from "sonner";
 
 export default function PostMenu({ postId }: { postId: string }) {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   function handleDelete() {
     startTransition(async () => {
       try {
         await deletePost(postId);
-        router.refresh();
+        toast.success("Post deleted");
       } catch (error) {
         console.error("Failed to delete post:", error);
+        toast.error("Couldn't delete the post. Please try again.");
       }
     });
   }
@@ -27,15 +28,15 @@ export default function PostMenu({ postId }: { postId: string }) {
   return (
     <Menu as="div" className="relative inline-block text-left">
       <MenuButton
-        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:outline-none disabled:opacity-50"
         aria-label="Post options"
+        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:outline-none disabled:opacity-50"
       >
         <DotsIcon className="h-6.5 w-6.5 stroke-2 text-gray-600" />
       </MenuButton>
 
       <MenuItems
         anchor="bottom end"
-        className="absolute z-50 w-40 origin-top-right rounded-lg bg-white shadow-lg ring-1 ring-black/5 focus:outline-none sm:w-44"
+        className="bg-surface absolute z-50 w-40 origin-top-right rounded-lg shadow-lg ring-1 ring-black/5 focus:outline-none sm:w-44"
       >
         <MenuItem>
           {({ focus }) => (

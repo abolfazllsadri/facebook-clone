@@ -1,25 +1,33 @@
 "use client";
 
+import Link from "next/link";
+import { useEffect } from "react";
+import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import ErrorState from "@/components/ErrorState";
+
 type ErrorProps = {
-  error: Error & { digest?: string };
   reset: () => void;
+  error: Error & { digest?: string };
 };
 
-export default function Error({ reset }: ErrorProps) {
+export default function Error({ reset, error }: ErrorProps) {
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
   return (
-    <div className="flex min-h-80 flex-col items-center justify-center rounded-xl bg-transparent p-6 text-center">
-      <h2 className="mb-2 text-2xl font-semibold">Something went wrong</h2>
-
-      <p className="mb-4 text-lg text-gray-500">
-        We couldn&apos;t load the posts.
-      </p>
-
-      <button
-        onClick={() => reset()}
-        className="cursor-pointer rounded-lg bg-blue-500 px-4 py-2 text-lg font-medium text-white hover:bg-blue-600"
-      >
+    <ErrorState
+      title="Something went wrong"
+      description="An unexpected error happened. Please try again."
+      icon={<ExclamationTriangleIcon className="h-12 w-12 text-amber-500" />}
+    >
+      <button type="button" className="btn-primary" onClick={() => reset()}>
         Try again
       </button>
-    </div>
+
+      <Link href="/" className="btn-secondary">
+        Back to home
+      </Link>
+    </ErrorState>
   );
 }

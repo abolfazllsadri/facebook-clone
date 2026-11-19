@@ -116,7 +116,7 @@ export default function SearchBox() {
       {isSearchOpen && (
         <div
           ref={searchRef}
-          className="shadow-facebook fixed top-0 left-0 z-300 w-83 rounded-b-lg bg-white"
+          className="shadow-facebook bg-surface fixed top-0 left-0 z-300 w-full max-w-83 rounded-b-lg"
         >
           <div className="flex h-14 items-center gap-2 px-2">
             <button

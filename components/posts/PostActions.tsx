@@ -1,39 +1,111 @@
 "use client";
 
-import { useState } from "react";
+import { useOptimistic, useState, useTransition } from "react";
+import { toast } from "sonner";
 import {
-  ArrowUturnRightIcon as ShareIcon,
+  LinkIcon,
   ChatBubbleOvalLeftIcon as CommentIcon,
 } from "@heroicons/react/24/outline";
 import { HandThumbUpIcon as LikeIcon } from "@heroicons/react/24/solid";
+import { setLike } from "@/lib/actions/like";
+import CommentsList from "@/components/posts/CommentsList";
+import type { Post, User } from "@/lib/types";
 
-export default function PostActions() {
-  const [like, setLike] = useState(0);
-  const isActiveLike = like === 1;
+type PostActionsProps = {
+  post: Post;
+  currentUser?: User;
+};
+
+const buttonClasses =
+  "flex min-h-11 flex-1 transition cursor-pointer items-center justify-center gap-2 rounded-sm px-2.5 not-disabled:hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-60";
+
+export default function PostActions({ post, currentUser }: PostActionsProps) {
+  const { id, likeCount, likedByMe, commentCount } = post;
+
+  const [isCommentsOpen, setIsCommentsOpen] = useState(false);
+  const [isPending, startTransition] = useTransition();
+
+  const [optimisticLike, setOptimisticLike] = useOptimistic(
+    { liked: likedByMe, count: likeCount },
+    (current, liked: boolean) => ({
+      liked,
+      count: current.count + (liked ? 1 : -1),
+    }),
+  );
+
+  function handleLike() {
+    const next = !optimisticLike.liked;
+
+    startTransition(async () => {
+      setOptimisticLike(next);
+
+      try {
+        const result = await setLike(id, next);
+
+        if (result.success === false) toast.error(result.error);
+      } catch {
+        toast.error("Couldn't update your like.");
+      }
+    });
+  }
+
+  async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(
+        `${window.location.origin}/?post=${id}`,
+      );
+
+      toast.success("Link copied");
+    } catch {
+      toast.error("Couldn't copy the link.");
+    }
+  }
 
   return (
-    <div className="flex items-stretch">
-      <button
-        onClick={() => setLike((like) => (like === 1 ? 0 : 1))}
-        className="group flex min-h-11 w-full flex-1 cursor-pointer items-center justify-center gap-2 rounded-sm px-2.5 text-gray-500 hover:bg-gray-200"
-      >
-        <LikeIcon
-          className={`h-5.5 w-5.5 shrink-0 stroke-2 transition group-active:scale-150 group-active:-rotate-10 ${isActiveLike ? "fill-blue-600 stroke-transparent" : "fill-transparent stroke-gray-500"} `}
-        />
-        <span className="truncate text-xs font-semibold">
-          {like > 0 ? like : "Like"}
-        </span>
-      </button>
+    <>
+      <div className="flex items-stretch">
+        <button
+          type="button"
+          onClick={handleLike}
+          disabled={isPending}
+          aria-pressed={optimisticLike.liked}
+          className={`${buttonClasses} ${optimisticLike.liked ? "text-blue-600" : "text-gray-500"}`}
+        >
+          <LikeIcon
+            className={`h-5.5 w-5.5 shrink-0 stroke-2 transition ${optimisticLike.liked ? "motion-safe:animate-pop fill-blue-600 stroke-transparent" : "fill-transparent stroke-gray-500"}`}
+          />
 
-      <button className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-sm p-2.5 text-gray-500 hover:bg-gray-200">
-        <CommentIcon className="h-5.5 w-5.5 shrink-0 stroke-2" />
-        <span className="truncate text-xs font-semibold">Comment</span>
-      </button>
+          <span className="truncate text-xs font-semibold">
+            {optimisticLike.count > 0 ? optimisticLike.count : "Like"}
+          </span>
+        </button>
 
-      <button className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-sm p-2.5 text-gray-500 hover:bg-gray-200">
-        <ShareIcon className="h-5.5 w-5.5 shrink-0 stroke-2" />
-        <span className="truncate text-xs font-semibold">Share</span>
-      </button>
-    </div>
+        <button
+          type="button"
+          onClick={() => setIsCommentsOpen((open) => !open)}
+          aria-expanded={isCommentsOpen}
+          className={`${buttonClasses} ${isCommentsOpen ? "text-blue-600" : "text-gray-500"}`}
+        >
+          <CommentIcon className="h-5.5 w-5.5 shrink-0 stroke-2" />
+
+          <span className="truncate text-xs font-semibold">
+            {commentCount > 0 ? commentCount : "Comment"}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleCopyLink}
+          className={`${buttonClasses} text-gray-500`}
+        >
+          <LinkIcon className="h-5.5 w-5.5 shrink-0 stroke-2" />
+          <span className="truncate text-xs font-semibold">Copy link</span>
+        </button>
+      </div>
+
+      {isCommentsOpen && currentUser && (
+        <CommentsList postId={id} currentUser={currentUser} />
+      )}
+    </>
   );
 }

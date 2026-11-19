@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { Query } from "node-appwrite";
 import { tablesDB } from "@/lib/appwrite/server";
 import { auth } from "@/auth";
+import { getAuthors } from "@/lib/data-service/users";
 
 export async function GET(request: NextRequest) {
   try {
@@ -20,17 +21,14 @@ export async function GET(request: NextRequest) {
       queries: [Query.search("content", query), Query.limit(10)],
     });
 
+    const authors = await getAuthors(response.rows.map((p) => p.userId));
+
     const posts = response.rows.map((post) => ({
       id: post.$id,
       content: post.content,
       imageId: post.imageId ?? null,
       createdAt: post.$createdAt,
-
-      user: {
-        id: session.user.id,
-        name: session.user.name,
-        image: session.user.image,
-      },
+      user: authors.get(post.userId) ?? null,
     }));
 
     return NextResponse.json({ posts });

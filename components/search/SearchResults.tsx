@@ -67,7 +67,9 @@ export default function SearchResults({
               )}
 
               <div className="flex flex-1 flex-col">
-                <p className="text-sm font-semibold">{user?.name}</p>
+                <p className="text-sm font-semibold">
+                  {user?.name ?? "Unknown user"}
+                </p>
 
                 <p className="flex items-center gap-1 text-xs leading-none whitespace-nowrap text-gray-600">
                   <span className="leading-none">{content}</span>
@@ -76,13 +78,15 @@ export default function SearchResults({
                 </p>
               </div>
 
-              <Image
-                src={user?.image || ""}
-                alt="User avatar"
-                width={36}
-                height={36}
-                className="rounded-lg object-contain"
-              />
+              {user?.image && (
+                <Image
+                  src={user.image}
+                  alt="User avatar"
+                  width={36}
+                  height={36}
+                  className="rounded-lg object-contain"
+                />
+              )}
             </li>
           ))}
         </ul>

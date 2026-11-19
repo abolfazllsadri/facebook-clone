@@ -1,13 +1,29 @@
-import { logout } from "@/actions/auth";
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTheme } from "next-themes";
+import { logout } from "@/lib/actions/auth";
+import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
+import {
+  ArrowRightStartOnRectangleIcon as LogoutIcon,
+  MoonIcon,
+  SunIcon,
+  UserIcon,
+} from "@heroicons/react/24/outline";
 import Avatar from "@/components/Avatar";
 import Tooltip from "@/components/Tooltip";
+import { profileHref } from "@/lib/utils";
 import type { User } from "@/lib/types";
-import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
-import { ArrowRightStartOnRectangleIcon as LogoutIcon } from "@heroicons/react/24/outline";
 
 export default function ProfileDropdown({ user }: { user: User }) {
+  const pathname = usePathname();
+  const { resolvedTheme, setTheme } = useTheme();
+
   const fullName = user?.name ?? "";
   const email = user?.email ?? "";
+
+  console.log(pathname);
 
   return (
     <Menu as="div" className="relative inline-block text-left">
@@ -15,16 +31,14 @@ export default function ProfileDropdown({ user }: { user: User }) {
         <>
           <Tooltip content="Account">
             <MenuButton className="rounded-full focus:outline-none">
-              <span className="hidden max-w-28 truncate text-sm font-medium text-gray-700 sm:block">
-                <Avatar user={user} isOpen={open} showChevron />
-              </span>
+              <Avatar user={user} isOpen={open} showChevron />
             </MenuButton>
           </Tooltip>
 
           <MenuItems
             transition
             anchor="bottom end"
-            className="z-300 mt-2 w-48 origin-top-right rounded-lg bg-white shadow-lg ring-1 ring-black/5 transition duration-100 ease-out focus:outline-none data-closed:scale-95 data-closed:opacity-0 sm:w-56"
+            className="bg-surface z-300 mt-2 w-48 origin-top-right rounded-lg shadow-lg ring-1 ring-black/5 transition duration-100 ease-out focus:outline-none data-closed:scale-95 data-closed:opacity-0 sm:w-56"
           >
             <div className="border-b border-gray-100 px-4 py-3">
               <p className="truncate text-sm font-medium text-gray-900">
@@ -35,6 +49,37 @@ export default function ProfileDropdown({ user }: { user: User }) {
             </div>
 
             <div className="py-1">
+              {!pathname.startsWith("/profile") && (
+                <MenuItem>
+                  {({ focus }) => (
+                    <Link
+                      href={profileHref(user?.id)}
+                      className={`flex w-full items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 transition-colors ${focus ? "bg-gray-100" : ""}`}
+                    >
+                      <UserIcon className="h-5 w-5" />
+                      <span>View profile</span>
+                    </Link>
+                  )}
+                </MenuItem>
+              )}
+
+              <MenuItem>
+                {({ focus }) => (
+                  <button
+                    onClick={() =>
+                      setTheme(resolvedTheme === "dark" ? "light" : "dark")
+                    }
+                    className={`flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 transition-colors ${focus ? "bg-gray-100" : ""}`}
+                  >
+                    <SunIcon className="hidden h-5 w-5 dark:block" />
+                    <MoonIcon className="h-5 w-5 dark:hidden" />
+
+                    <span className="dark:hidden">Dark mode</span>
+                    <span className="hidden dark:inline">Light mode</span>
+                  </button>
+                )}
+              </MenuItem>
+
               <MenuItem>
                 {({ focus }) => (
                   <button

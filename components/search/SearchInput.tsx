@@ -22,7 +22,7 @@ export default function SearchInput({
   return (
     <label
       htmlFor={id}
-      className="flex h-10 w-64 min-w-0 items-center rounded-full bg-gray-200/70 px-4"
+      className="flex h-10 min-w-0 flex-1 items-center rounded-full bg-gray-200/70 px-4"
     >
       {!isFocused && (
         <SearchIcon className="mr-2 h-4 w-4 shrink-0 stroke-2 text-gray-500 xl:h-4.5 xl:w-4.5" />

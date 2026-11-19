@@ -1,16 +1,29 @@
-import { getPosts } from "@/actions/post";
+import { auth } from "@/auth";
+import { getPosts } from "@/lib/data-service/posts";
 import PostCard from "@/components/posts/PostCard";
 import ScrollToPost from "@/components/posts/ScrollToPost";
-import type { User } from "@/lib/types";
+import PostsError from "@/components/posts/PostsError";
 
-export default async function Posts({ user }: { user: User }) {
-  const { success, posts } = await getPosts();
+type PostsProps = {
+  userId?: string;
+  emptyText?: string;
+};
 
-  if (posts.length === 0 || !success)
+export default async function Posts({
+  userId,
+  emptyText = "Be the first to share something.",
+}: PostsProps) {
+  const session = await auth();
+  const { success, posts } = await getPosts({ userId });
+
+  if (!success) return <PostsError />;
+
+  if (posts.length === 0)
     return (
-      <p className="text-center text-xl font-medium text-gray-600">
-        No posts yet...
-      </p>
+      <div className="shadow-box motion-safe:animate-fade-up bg-surface rounded-xl p-8 text-center">
+        <p className="text-lg font-semibold text-gray-900">No posts yet</p>
+        <p className="mt-1 text-sm text-gray-500">{emptyText}</p>
+      </div>
     );
 
   return (
@@ -18,8 +31,8 @@ export default async function Posts({ user }: { user: User }) {
       <ScrollToPost />
 
       <div className="w-full max-w-full space-y-4">
-        {posts?.map((post) => (
-          <PostCard key={post.id} post={post} user={user} />
+        {posts.map((post) => (
+          <PostCard key={post.id} post={post} currentUser={session?.user} />
         ))}
       </div>
     </>
