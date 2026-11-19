@@ -2,6 +2,10 @@ import type { Session } from "next-auth";
 
 export type User = Session["user"];
 
+// Shared result shape of every server action
+export type ActionResult<T = object> =
+  ({ success: true } & T) | { success: false; error: string };
+
 export type Author = {
   id: string;
   name: string | null;
