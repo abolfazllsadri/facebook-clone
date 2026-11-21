@@ -9,6 +9,8 @@ export const ALLOWED_IMAGE_TYPES = [
   "image/gif",
 ];
 
+export const MIN_SEARCH_LENGTH = 2;
+
 export function validateImage(image: File) {
   if (!ALLOWED_IMAGE_TYPES.includes(image.type))
     return "Only JPG, PNG, WebP or GIF images are allowed.";

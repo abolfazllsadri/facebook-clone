@@ -9,7 +9,7 @@ type LogoProps = {
 
 export default function Logo({ width, height }: LogoProps) {
   return (
-    <Link href="/">
+    <Link className="rounded-full" href="/">
       <Image
         src={logo}
         width={width}

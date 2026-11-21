@@ -14,7 +14,7 @@ const positionClasses = {
   right: "left-full top-1/2 ml-2 -translate-y-1/2",
 };
 
-function Tooltip({
+export default function Tooltip({
   children,
   content,
   position = "bottom",
@@ -31,5 +31,3 @@ function Tooltip({
     </div>
   );
 }
-
-export default Tooltip;

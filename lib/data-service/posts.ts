@@ -83,3 +83,18 @@ export async function getPostCount(userId: string) {
 
   return total;
 }
+
+/** Post count and the time of the newest post, from one tiny query */
+export async function getProfileStats(userId: string) {
+  const { total, rows } = await tablesDB.listRows({
+    databaseId: process.env.APPWRITE_DATABASE_ID!,
+    tableId: process.env.APPWRITE_POSTS_TABLE_ID!,
+    queries: [
+      Query.equal("userId", userId),
+      Query.orderDesc("$createdAt"),
+      Query.limit(1),
+    ],
+  });
+
+  return { postCount: total, lastPostAt: rows[0]?.$createdAt ?? null };
+}
