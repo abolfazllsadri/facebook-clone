@@ -1,94 +1,150 @@
-import { Query } from "node-appwrite";
-import { getAuthors } from "@/lib/data-service/users";
-import type { Post } from "@/lib/types";
-import { tablesDB } from "@/lib/appwrite/server";
-import { auth } from "@/auth";
-import { getLikeInfo } from "@/lib/data-service/likes";
+import "server-only";
+import { ID, Query } from "node-appwrite";
+import { tablesDB } from "@/lib/appwrite/client";
+import { DATABASE_ID, POSTS_TABLE_ID } from "@/lib/appwrite/config";
+import { notFoundToNull } from "@/lib/appwrite/errors";
 import { getCommentCounts } from "@/lib/data-service/comments";
+import { deleteImage, uploadImage } from "@/lib/data-service/images";
+import { getLikeInfo } from "@/lib/data-service/likes";
+import { getAuthors } from "@/lib/data-service/users";
+import { ForbiddenError, ValidationError } from "@/lib/errors";
+import { requireUser } from "@/lib/session";
+import { MIN_SEARCH_LENGTH, validatePostInput } from "@/lib/validation";
+import type { Post, PostRecord, SearchPost } from "@/lib/types";
 
-type GetPostsResult = {
-  success: boolean;
-  error?: string;
-  posts: Post[];
-};
-
+const base = { databaseId: DATABASE_ID, tableId: POSTS_TABLE_ID };
 const POSTS_LIMIT = 25;
+const SEARCH_LIMIT = 10;
 
-export async function getPosts(options?: {
-  userId?: string;
-}): Promise<GetPostsResult> {
-  const failed = (error: string) => ({ success: false, error, posts: [] });
+export async function postExists(postId: string) {
+  await requireUser();
+
+  const row = await tablesDB
+    .getRow({ ...base, rowId: postId })
+    .catch(notFoundToNull);
+
+  return row !== null;
+}
+
+/** Get newest posts first. with userId only that user's posts (profile page) */
+export async function getPosts(options?: { userId?: string }): Promise<Post[]> {
+  const user = await requireUser();
+
+  const queries = [Query.orderDesc("$createdAt"), Query.limit(POSTS_LIMIT)];
+
+  if (options?.userId) queries.push(Query.equal("userId", options.userId));
+
+  const { rows } = await tablesDB.listRows({ ...base, queries });
+
+  const postIds = rows.map((post) => post.$id);
+
+  // Authors, likes and comment counts are independent.
+  const [authors, likeInfo, commentCounts] = await Promise.all([
+    getAuthors(rows.map((post) => post.userId)),
+    getLikeInfo(postIds, user.id),
+    getCommentCounts(postIds),
+  ]);
+
+  return rows.map((post) => ({
+    id: post.$id,
+    userId: post.userId,
+    content: post.content,
+    imageId: post.imageId,
+    createdAt: post.$createdAt,
+    author: authors.get(post.userId) ?? null,
+    likeCount: likeInfo.get(post.$id)?.likeCount ?? 0,
+    likedByMe: likeInfo.get(post.$id)?.likedByMe ?? false,
+    commentCount: commentCounts.get(post.$id) ?? 0,
+  }));
+}
+
+export async function createPost(input: {
+  content: string;
+  image: File | null;
+}): Promise<PostRecord> {
+  const user = await requireUser();
+
+  const content = input.content.trim();
+  const error = validatePostInput(content, input.image);
+
+  if (error) throw new ValidationError(error);
+
+  const imageId = input.image ? await uploadImage(input.image) : null;
 
   try {
-    const session = await auth();
-
-    if (!session?.user)
-      return { success: false, posts: [], error: "You must logged in" };
-
-    const userId = options?.userId;
-
-    if (
-      userId !== undefined &&
-      (typeof userId !== "string" || userId.length === 0 || userId.length > 64)
-    )
-      return failed("Invalid user");
-
-    const queries = [Query.orderDesc("$createdAt"), Query.limit(POSTS_LIMIT)];
-
-    // Only one user's posts (used by the profile page)
-    if (userId) queries.push(Query.equal("userId", userId));
-
-    const { rows } = await tablesDB.listRows({
-      databaseId: process.env.APPWRITE_DATABASE_ID!,
-      tableId: process.env.APPWRITE_POSTS_TABLE_ID!,
-      queries,
+    const row = await tablesDB.createRow({
+      ...base,
+      rowId: ID.unique(),
+      data: { userId: user.id, content, imageId },
     });
 
-    const postIds = rows.map((post) => post.$id);
-
-    const [authors, likeInfo, commentCounts] = await Promise.all([
-      getAuthors(rows.map((post) => post.userId)),
-      getLikeInfo(postIds, session.user.id),
-      getCommentCounts(postIds),
-    ]);
-
     return {
-      success: true,
-      posts: rows.map((post) => ({
-        id: post.$id,
-        userId: post.userId,
-        content: post.content,
-        imageId: post.imageId,
-        createdAt: post.$createdAt,
-        author: authors.get(post.userId) ?? null,
-        likeCount: likeInfo.get(post.$id)?.likeCount ?? 0,
-        likedByMe: likeInfo.get(post.$id)?.likedByMe ?? false,
-        commentCount: commentCounts.get(post.$id) ?? 0,
-      })),
+      id: row.$id,
+      userId: row.userId,
+      content: row.content,
+      imageId: row.imageId,
+      createdAt: row.$createdAt,
     };
   } catch (error) {
-    console.error(error);
+    // Remove the uploaded image if the post itself was not saved
+    if (imageId) await deleteImage(imageId).catch(() => {});
 
-    return failed("Failed to fetch posts");
+    throw error;
   }
 }
 
-/** Number of posts by one user, read from the "total" of a tiny query */
-export async function getPostCount(userId: string) {
-  const { total } = await tablesDB.listRows({
-    databaseId: process.env.APPWRITE_DATABASE_ID!,
-    tableId: process.env.APPWRITE_POSTS_TABLE_ID!,
-    queries: [Query.equal("userId", userId), Query.limit(1)],
+export async function deletePost(postId: string): Promise<void> {
+  const user = await requireUser();
+
+  const post = await tablesDB
+    .getRow({ ...base, rowId: postId })
+    .catch(notFoundToNull);
+
+  // Check if already deleted.
+  if (!post) return;
+
+  // Only the author can delete their own post
+  if (post.userId !== user.id)
+    throw new ForbiddenError("You can only delete your own posts.");
+
+  await tablesDB.deleteRow({ ...base, rowId: postId });
+
+  // The post is already gone, so a failed image cleanup must not break the request
+  if (post.imageId)
+    await deleteImage(post.imageId).catch((error) =>
+      console.error("Failed to delete post image:", error),
+    );
+}
+
+export async function searchPosts(query: string): Promise<SearchPost[]> {
+  await requireUser();
+
+  const text = query.trim();
+
+  if (text.length < MIN_SEARCH_LENGTH) return [];
+
+  const { rows } = await tablesDB.listRows({
+    ...base,
+    queries: [Query.search("content", text), Query.limit(SEARCH_LIMIT)],
   });
 
-  return total;
+  const authors = await getAuthors(rows.map((post) => post.userId));
+
+  return rows.map((post) => ({
+    id: post.$id,
+    content: post.content,
+    imageId: post.imageId ?? null,
+    createdAt: post.$createdAt,
+    user: authors.get(post.userId) ?? null,
+  }));
 }
 
 /** Post count and the time of the newest post, from one tiny query */
 export async function getProfileStats(userId: string) {
+  await requireUser();
+
   const { total, rows } = await tablesDB.listRows({
-    databaseId: process.env.APPWRITE_DATABASE_ID!,
-    tableId: process.env.APPWRITE_POSTS_TABLE_ID!,
+    ...base,
     queries: [
       Query.equal("userId", userId),
       Query.orderDesc("$createdAt"),

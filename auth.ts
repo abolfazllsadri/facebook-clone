@@ -1,6 +1,6 @@
-import { upsertUser } from "@/lib/data-service/users";
-import NextAuth, { NextAuthConfig } from "next-auth";
+import NextAuth, { type NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
+import { upsertUser } from "@/lib/data-service/user-sync";
 
 const authConfig: NextAuthConfig = {
   providers: [Google],

@@ -1,12 +1,15 @@
+import "server-only";
 import { createHash } from "node:crypto";
 import { Query } from "node-appwrite";
-import { tablesDB } from "@/lib/appwrite/server";
+import { tablesDB } from "@/lib/appwrite/client";
+import { DATABASE_ID, LIKES_TABLE_ID } from "@/lib/appwrite/config";
+import { isConflict, isNotFound } from "@/lib/appwrite/errors";
+import { requireUser } from "@/lib/session";
 
-const databaseId = process.env.APPWRITE_DATABASE_ID!;
-const tableId = process.env.APPWRITE_LIKES_TABLE_ID!;
+const base = { databaseId: DATABASE_ID, tableId: LIKES_TABLE_ID };
 
 /** The same post + user always gives the same row id */
-export function likeRowId(postId: string, userId: string) {
+function likeRowId(postId: string, userId: string) {
   return createHash("sha256")
     .update(`${postId}:${userId}`)
     .digest("hex")
@@ -15,7 +18,8 @@ export function likeRowId(postId: string, userId: string) {
 
 export type LikeInfo = { likeCount: number; likedByMe: boolean };
 
-/** Like count and "liked by me" for many posts with a single query */
+/** Helper for posts.ts (no auth check of its own).
+like count and "liked by me" for many posts with a single query */
 export async function getLikeInfo(postIds: string[], userId?: string) {
   const info = new Map<string, LikeInfo>();
 
@@ -24,8 +28,7 @@ export async function getLikeInfo(postIds: string[], userId?: string) {
   if (postIds.length === 0) return info;
 
   const { rows } = await tablesDB.listRows({
-    databaseId,
-    tableId,
+    ...base,
     queries: [Query.equal("postId", postIds), Query.limit(5000)],
   });
 
@@ -40,17 +43,40 @@ export async function getLikeInfo(postIds: string[], userId?: string) {
   return info;
 }
 
+export async function addLike(postId: string) {
+  const user = await requireUser();
+
+  await tablesDB
+    .createRow({
+      ...base,
+      rowId: likeRowId(postId, user.id),
+      data: { postId, userId: user.id },
+    })
+    .catch((error) => {
+      if (!isConflict(error)) throw error;
+    });
+}
+
+export async function removeLike(postId: string) {
+  const user = await requireUser();
+
+  await tablesDB
+    .deleteRow({ ...base, rowId: likeRowId(postId, user.id) })
+    .catch((error) => {
+      if (!isNotFound(error)) throw error;
+    });
+}
+
 /** Used when a post is deleted, so no orphan likes stay in the table */
 export async function deleteLikesOfPost(postId: string) {
+  await requireUser();
+
   const { rows } = await tablesDB.listRows({
-    databaseId,
-    tableId,
+    ...base,
     queries: [Query.equal("postId", postId), Query.limit(5000)],
   });
 
   await Promise.allSettled(
-    rows.map((row) =>
-      tablesDB.deleteRow({ databaseId, tableId, rowId: row.$id }),
-    ),
+    rows.map((row) => tablesDB.deleteRow({ ...base, rowId: row.$id })),
   );
 }

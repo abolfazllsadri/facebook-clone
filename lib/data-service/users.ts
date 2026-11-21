@@ -1,34 +1,17 @@
+import "server-only";
 import { cache } from "react";
-import { Models, Query } from "node-appwrite";
-import { tablesDB } from "@/lib/appwrite/server";
+import { type Models, Query } from "node-appwrite";
+import { tablesDB } from "@/lib/appwrite/client";
+import { DATABASE_ID, USERS_TABLE_ID } from "@/lib/appwrite/config";
+import { requireUser } from "@/lib/session";
 import type { Author } from "@/lib/types";
-import { revalidatePath } from "next/cache";
-
-const databaseId = process.env.APPWRITE_DATABASE_ID!;
-const tableId = process.env.APPWRITE_USERS_TABLE_ID!;
 
 function toAuthor(row: Models.DefaultRow): Author {
   return { id: row.$id, name: row.name || null, image: row.image || null };
 }
 
-// Create the user row, or update it if it already exists
-export async function upsertUser(user: {
-  id: string;
-  name?: string | null;
-  image?: string | null;
-}) {
-  const data = { name: user.name ?? "", image: user.image ?? "" };
-
-  try {
-    await tablesDB.updateRow({ databaseId, tableId, rowId: user.id, data });
-  } catch {
-    await tablesDB.createRow({ databaseId, tableId, rowId: user.id, data });
-  }
-
-  revalidatePath("/", "layout");
-}
-
-// Fetch many authors in one query and return them as a Map by id
+/** Helper for other data-service files (no auth check of its own).
+many authors in one query, returned as a Map by id */
 export async function getAuthors(userIds: string[]) {
   const ids = [...new Set(userIds)];
   const authors = new Map<string, Author>();
@@ -36,8 +19,8 @@ export async function getAuthors(userIds: string[]) {
   if (ids.length === 0) return authors;
 
   const { rows } = await tablesDB.listRows({
-    databaseId,
-    tableId,
+    databaseId: DATABASE_ID,
+    tableId: USERS_TABLE_ID,
     queries: [Query.equal("$id", ids), Query.limit(ids.length)],
   });
 
@@ -46,15 +29,18 @@ export async function getAuthors(userIds: string[]) {
   return authors;
 }
 
+/** One author. cached, so a page and its generateMetadata share one request */
 export const getAuthor = cache(async (id: string) => {
-  // Appwrite row ids are at most 36 characters
+  await requireUser();
+
   if (!id || id.length > 36) return null;
 
   const authors = await getAuthors([id]);
+
   return authors.get(id) ?? null;
 });
 
-// Newest users first (used by the People page and the right sidebar)
+/** Newest users first (People page and right sidebar) */
 export async function getRecentUsers({
   limit,
   excludeId,
@@ -62,9 +48,11 @@ export async function getRecentUsers({
   limit: number;
   excludeId?: string;
 }) {
+  await requireUser();
+
   const { rows } = await tablesDB.listRows({
-    databaseId,
-    tableId,
+    databaseId: DATABASE_ID,
+    tableId: USERS_TABLE_ID,
     queries: [Query.orderDesc("$createdAt"), Query.limit(limit + 1)],
   });
 

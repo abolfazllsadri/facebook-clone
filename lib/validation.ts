@@ -11,6 +11,11 @@ export const ALLOWED_IMAGE_TYPES = [
 
 export const MIN_SEARCH_LENGTH = 2;
 
+/** Appwrite row ids are at most 36 characters */
+export function isValidId(id: unknown): id is string {
+  return typeof id === "string" && id.length > 0 && id.length <= 36;
+}
+
 export function validateImage(image: File) {
   if (!ALLOWED_IMAGE_TYPES.includes(image.type))
     return "Only JPG, PNG, WebP or GIF images are allowed.";
