@@ -66,6 +66,7 @@ export default function PostActions({ post, currentUser }: PostActionsProps) {
       <div className="flex items-stretch">
         <button
           type="button"
+          data-ring-inset
           onClick={handleLike}
           disabled={isPending}
           aria-pressed={optimisticLike.liked}
@@ -82,8 +83,9 @@ export default function PostActions({ post, currentUser }: PostActionsProps) {
 
         <button
           type="button"
-          onClick={() => setIsCommentsOpen((open) => !open)}
+          data-ring-inset
           aria-expanded={isCommentsOpen}
+          onClick={() => setIsCommentsOpen((open) => !open)}
           className={`${buttonClasses} ${isCommentsOpen ? "text-blue-600" : "text-gray-500"}`}
         >
           <CommentIcon className="h-5.5 w-5.5 shrink-0 stroke-2" />
@@ -95,6 +97,7 @@ export default function PostActions({ post, currentUser }: PostActionsProps) {
 
         <button
           type="button"
+          data-ring-inset
           onClick={handleCopyLink}
           className={`${buttonClasses} text-gray-500`}
         >

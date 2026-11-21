@@ -41,9 +41,9 @@ export default function PostMenu({ postId }: { postId: string }) {
         <MenuItem>
           {({ focus }) => (
             <button
-              onClick={handleDelete}
-              className={`flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-sm font-medium text-red-600 transition-colors disabled:cursor-not-allowed disabled:opacity-70 ${focus ? "not-disabled:bg-red-50" : ""}`}
               disabled={isPending}
+              onClick={handleDelete}
+              className={`flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-sm font-medium text-red-600 transition-colors disabled:cursor-not-allowed disabled:opacity-70 data-focus:bg-red-50 ${focus ? "not-disabled:bg-red-50" : ""}`}
             >
               <TrashIcon className="h-4 w-4" />
               <span>{isPending ? "Deleting..." : "Delete post"}</span>
