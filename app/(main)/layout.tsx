@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 import LeftSidebar from "@/components/layout/LeftSidebar";
 import Header from "@/components/layout/Header";
 import PeopleSidebar from "@/components/layout/PeopleSidebar";
 import MobileNav from "@/components/layout/MobileNav";
+import MainScroll from "@/components/layout/MainScroll";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: {
@@ -20,16 +21,15 @@ export default async function MainLayout({ children }: LayoutProps<"/">) {
   if (!session) redirect("/login");
 
   return (
-    <div className="min-h-dvh bg-gray-100">
+    <div className="min-h-dvh bg-gray-100 md:flex md:h-dvh md:flex-col md:overflow-hidden">
       <Header />
 
-      <div className="mx-auto flex w-full max-w-384 gap-3 pt-14 lg:gap-4">
+      <div className="mx-auto flex w-full max-w-384 gap-3 pt-14 md:min-h-0 md:flex-1 lg:gap-4">
         <LeftSidebar />
-        <main className="min-w-0 flex-1">{children}</main>
+        <MainScroll>{children}</MainScroll>
         <PeopleSidebar />
       </div>
 
-      {/* Mobile-only bottom navigation */}
       <MobileNav user={session.user} />
     </div>
   );

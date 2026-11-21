@@ -10,7 +10,7 @@ export default function SidebarNav({ user }: { user: User }) {
   const pathname = usePathname();
 
   return (
-    <nav>
+    <nav className="px-2">
       <ul className="flex flex-col gap-1">
         <ProfileNavItem user={user} />
 

@@ -28,6 +28,7 @@ export default function MobileNav({ user }: { user: User }) {
             key={href}
             href={href}
             aria-label={label}
+            data-ring-inset
             className={`${linkClasses} ${isActive ? "text-blue-500" : "text-gray-500"}`}
           >
             <Icon className="h-6 w-6" />

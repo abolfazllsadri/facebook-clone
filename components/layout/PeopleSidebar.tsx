@@ -12,13 +12,13 @@ export default async function PeopleSidebar() {
   }).catch(() => []);
 
   return (
-    <aside className="scroll sticky top-14 hidden max-h-[calc(100dvh-56px)] w-72 shrink-0 self-start overflow-y-auto py-4 pr-4 lg:block xl:w-80">
+    <aside className="scroll hidden w-72 shrink-0 overflow-y-auto py-4 pr-4 xl:block">
       <div className="mb-1 flex items-center justify-between px-2">
         <h4 className="text-lg font-semibold text-gray-600">People</h4>
 
         <Link
           href="/people"
-          className="text-sm font-medium text-blue-500 hover:underline"
+          className="-mx-1 rounded-md px-1 text-sm font-medium text-blue-500 hover:underline"
         >
           See all
         </Link>
@@ -29,7 +29,7 @@ export default async function PeopleSidebar() {
           Nobody else has joined yet.
         </p>
       ) : (
-        <ul className="flex flex-col">
+        <ul className="flex flex-col px-2">
           {users.map((user) => (
             <li key={user.id}>
               <PersonLink user={user} />

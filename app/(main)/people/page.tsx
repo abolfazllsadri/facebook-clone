@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { auth } from "@/auth";
+import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { getRecentUsers } from "@/lib/data-service/users";
 import ErrorState from "@/components/ui/ErrorState";
 import PersonLink from "@/components/people/PersonLink";
-import { getRecentUsers } from "@/lib/data-service/users";
-import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
-import Link from "next/link";
+import PageContainer from "@/components/layout/PageContainer";
 
 export const metadata = { title: "People" };
 
@@ -29,7 +30,7 @@ export default async function Page() {
     );
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pt-6 pb-24 md:pb-6 lg:px-8">
+    <PageContainer>
       <h1 className="px-1 text-2xl font-bold text-gray-900">People</h1>
 
       {users.length === 0 ? (
@@ -51,6 +52,6 @@ export default async function Page() {
           ))}
         </ul>
       )}
-    </div>
+    </PageContainer>
   );
 }

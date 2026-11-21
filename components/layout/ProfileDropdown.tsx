@@ -11,9 +11,9 @@ import {
   SunIcon,
   UserIcon,
 } from "@heroicons/react/24/outline";
+import { profileHref } from "@/lib/utils";
 import Avatar from "@/components/ui/Avatar";
 import Tooltip from "@/components/ui/Tooltip";
-import { profileHref } from "@/lib/utils";
 import type { User } from "@/lib/types";
 
 export default function ProfileDropdown({ user }: { user: User }) {
@@ -23,14 +23,12 @@ export default function ProfileDropdown({ user }: { user: User }) {
   const fullName = user?.name ?? "";
   const email = user?.email ?? "";
 
-  console.log(pathname);
-
   return (
     <Menu as="div" className="relative inline-block text-left">
       {({ open }) => (
         <>
           <Tooltip content="Account">
-            <MenuButton className="rounded-full focus:outline-none">
+            <MenuButton className="cursor-pointer rounded-full focus:outline-none">
               <Avatar user={user} isOpen={open} showChevron />
             </MenuButton>
           </Tooltip>
@@ -54,7 +52,7 @@ export default function ProfileDropdown({ user }: { user: User }) {
                   {({ focus }) => (
                     <Link
                       href={profileHref(user?.id)}
-                      className={`flex w-full items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 transition-colors ${focus ? "bg-gray-100" : ""}`}
+                      className={`flex w-full items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 transition-colors data-focus:bg-gray-100 ${focus ? "bg-gray-100" : ""}`}
                     >
                       <UserIcon className="h-5 w-5" />
                       <span>View profile</span>
@@ -69,7 +67,7 @@ export default function ProfileDropdown({ user }: { user: User }) {
                     onClick={() =>
                       setTheme(resolvedTheme === "dark" ? "light" : "dark")
                     }
-                    className={`flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 transition-colors ${focus ? "bg-gray-100" : ""}`}
+                    className={`flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 transition-colors data-focus:bg-gray-100 ${focus ? "bg-gray-100" : ""}`}
                   >
                     <SunIcon className="hidden h-5 w-5 dark:block" />
                     <MoonIcon className="h-5 w-5 dark:hidden" />
@@ -84,7 +82,7 @@ export default function ProfileDropdown({ user }: { user: User }) {
                 {({ focus }) => (
                   <button
                     onClick={logout}
-                    className={`flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-sm font-medium text-red-600 transition-colors ${focus ? "bg-red-50" : ""}`}
+                    className={`flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-sm font-medium text-red-600 transition-colors data-focus:bg-red-50 ${focus ? "bg-red-50" : ""}`}
                   >
                     <LogoutIcon className="h-5 w-5" />
                     <span>Log out</span>

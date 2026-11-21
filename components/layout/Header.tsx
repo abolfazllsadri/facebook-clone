@@ -7,10 +7,12 @@ export default async function Header() {
   const session = await auth();
 
   return (
-    <header className="bg-surface fixed top-0 z-50 flex h-14 w-full items-center justify-between px-4 py-1 shadow-md">
+    <header className="bg-surface fixed top-0 z-50 flex h-14 w-full items-center justify-between px-4 py-1 shadow-md md:grid md:grid-cols-[1fr_auto_1fr]">
       <SearchBox />
       <HeaderNav />
-      <ProfileDropdown user={session?.user} />
+      <div className="flex justify-end">
+        <ProfileDropdown user={session?.user} />
+      </div>
     </header>
   );
 }
