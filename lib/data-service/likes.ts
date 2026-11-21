@@ -49,7 +49,7 @@ export async function addLike(postId: string) {
   await tablesDB
     .createRow({
       ...base,
-      rowId: likeRowId(postId, user.id),
+      rowId: likeRowId(postId, user.id ?? ""),
       data: { postId, userId: user.id },
     })
     .catch((error) => {
@@ -61,7 +61,7 @@ export async function removeLike(postId: string) {
   const user = await requireUser();
 
   await tablesDB
-    .deleteRow({ ...base, rowId: likeRowId(postId, user.id) })
+    .deleteRow({ ...base, rowId: likeRowId(postId, user.id ?? "") })
     .catch((error) => {
       if (!isNotFound(error)) throw error;
     });

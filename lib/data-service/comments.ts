@@ -80,10 +80,14 @@ export async function createComment(
   return {
     id: row.$id,
     postId,
-    userId: user.id,
+    userId: user.id ?? "",
     content,
     createdAt: row.$createdAt,
-    author: { id: user.id, name: user.name ?? null, image: user.image ?? null },
+    author: {
+      id: user.id ?? "",
+      name: user.name ?? null,
+      image: user.image ?? null,
+    },
   };
 }
 
