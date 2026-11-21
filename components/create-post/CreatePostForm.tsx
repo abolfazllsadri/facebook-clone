@@ -94,6 +94,8 @@ export default function CreatePostForm({ user, onClose }: CreatePostFormProps) {
           <textarea
             rows={3}
             autoFocus
+            dir="auto"
+            data-no-ring
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder={`What's on your mind, ${username}?`}

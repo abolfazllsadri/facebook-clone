@@ -10,8 +10,8 @@ type PostCardProps = {
 };
 
 export default function PostCard({ post, currentUser }: PostCardProps) {
-  const { id, content, imageId, createdAt, author } = post;
   const isOwner = post.userId === currentUser?.id;
+  const { id, content, imageId, createdAt, author } = post;
 
   return (
     <article
@@ -29,7 +29,10 @@ export default function PostCard({ post, currentUser }: PostCardProps) {
 
       {content && (
         <div className="px-4 pb-4">
-          <p className="text-base leading-5 wrap-break-word whitespace-pre-wrap text-gray-900">
+          <p
+            dir="auto"
+            className="text-base leading-5 wrap-break-word whitespace-pre-wrap text-gray-900"
+          >
             {content}
           </p>
         </div>

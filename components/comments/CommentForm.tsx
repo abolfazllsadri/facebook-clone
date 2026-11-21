@@ -58,13 +58,14 @@ export default function CommentForm({
       </div>
 
       <input
+        dir="auto"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        maxLength={MAX_COMMENT_LENGTH}
         disabled={isCommenting}
-        placeholder="Write a comment..."
+        maxLength={MAX_COMMENT_LENGTH}
         aria-label="Write a comment"
-        className="min-h-10 min-w-0 flex-1 rounded-full bg-gray-200/60 px-4 text-[15px] transition-colors outline-none placeholder:text-gray-500 focus:bg-gray-200 disabled:opacity-60"
+        placeholder="Write a comment..."
+        className="min-h-10 min-w-0 flex-1 rounded-full bg-gray-200/60 px-4 pt-1 text-[15px] transition-colors outline-none placeholder:text-gray-500 focus:bg-gray-200 disabled:opacity-60"
       />
 
       <Tooltip content="Post comment" position="top">

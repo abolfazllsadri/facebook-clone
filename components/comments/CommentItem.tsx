@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { deleteComment } from "@/lib/actions/comment";
 import { profileHref } from "@/lib/utils";
 import Avatar from "@/components/ui/Avatar";
-import PostTime from "@/components/posts/PostTime";
+import RelativeTime from "@/components/ui/RelativeTime";
 import type { PostComment } from "@/lib/types";
 
 type CommentItemProps = {
@@ -56,13 +56,16 @@ export default function CommentItem({
             )}
           </p>
 
-          <p className="text-xs leading-5 wrap-break-word whitespace-pre-wrap text-gray-900">
+          <p
+            dir="auto"
+            className="text-xs leading-5 wrap-break-word whitespace-pre-wrap text-gray-900"
+          >
             {comment.content}
           </p>
         </div>
 
         <div className="flex items-center gap-3 px-3 pt-0.5 text-xs text-gray-500">
-          <PostTime createdAt={comment.createdAt} />
+          <RelativeTime date={comment.createdAt} />
 
           {isOwn && (
             <button

@@ -15,14 +15,14 @@ export default function CreatePostBar({ user }: { user: User }) {
   return (
     <>
       <div className="shadow-box bg-surface flex items-center gap-2 rounded-xl px-3 py-3 sm:px-4">
-        <Link href={profileHref(user?.id)}>
+        <Link className="rounded-full" href={profileHref(user?.id)}>
           <Avatar user={user} />
         </Link>
 
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="min-h-10 grow cursor-pointer truncate rounded-full bg-gray-200/60 px-3 py-2 text-left text-[15px] text-gray-500 transition select-none hover:bg-gray-200 focus:outline-none sm:text-[17px]"
+          className="min-h-10 grow cursor-pointer truncate rounded-full bg-gray-200/60 px-3 py-2 pt-2.5 text-left text-[15px] text-gray-500 transition select-none hover:bg-gray-200 focus:outline-none sm:text-base"
         >
           What&apos;s on your mind, {firstName}?
         </button>

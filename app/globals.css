@@ -3,7 +3,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    var(--font-vazirmatn), var(--font-inter), ui-sans-serif, system-ui,
+    sans-serif;
 }
 
 @theme {
@@ -53,7 +55,7 @@
 
 @layer components {
   .scroll {
-    @apply scrollbar-thin overflow-y-auto;
+    @apply my-1 scrollbar-thin overflow-y-auto;
     @apply scrollbar-track-transparent;
     @apply scrollbar-thumb-transparent;
 
@@ -101,4 +103,47 @@
 
   --color-blue-50: #263951;
   --color-red-50: #3a2326;
+}
+
+/* ---------- Focus and selection ---------- */
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Soft ring for keyboard focus on every focusable element.
+   Opt out with data-no-ring; programmatic focus (tabindex="-1") is skipped. */
+:where(a, button, input, textarea, select, summary, [tabindex]):not(
+    [data-no-ring],
+    [tabindex="-1"],
+    [role="menu"],
+    [role="menuitem"],
+    [role="dialog"],
+    [role="listbox"],
+    [role="option"]
+  ):focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--color-blue-500) 65%, transparent);
+  outline-offset: 3px;
+  animation: focus-ring-in 0.2s ease-out;
+}
+
+[data-ring-inset]:focus-visible {
+  outline-offset: -2px;
+}
+
+@keyframes focus-ring-in {
+  from {
+    outline-color: transparent;
+    outline-offset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :focus-visible {
+    animation: none !important;
+  }
+}
+
+::selection {
+  background-color: color-mix(in oklab, var(--color-blue-500) 28%, transparent);
 }
