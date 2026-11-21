@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { auth } from "@/auth";
+import { getSession } from "@/lib/session";
 import { getRecentUsers } from "@/lib/data-service/users";
 import PersonLink from "@/components/people/PersonLink";
 
 export default async function PeopleSidebar() {
-  const session = await auth();
+  const session = await getSession();
 
   const users = await getRecentUsers({
     limit: 8,

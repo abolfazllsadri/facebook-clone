@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { auth } from "@/auth";
+import { requirePageUser } from "@/lib/session";
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import { getRecentUsers } from "@/lib/data-service/users";
 import ErrorState from "@/components/ui/ErrorState";
@@ -9,12 +9,11 @@ import PageContainer from "@/components/layout/PageContainer";
 export const metadata = { title: "People" };
 
 export default async function Page() {
-  const session = await auth();
+  const user = await requirePageUser();
 
-  const users = await getRecentUsers({
-    limit: 60,
-    excludeId: session?.user?.id,
-  }).catch(() => null);
+  const users = await getRecentUsers({ limit: 60, excludeId: user.id }).catch(
+    () => null,
+  );
 
   if (!users)
     return (

@@ -1,37 +1,30 @@
-import { auth } from "@/auth";
-import { storage } from "@/lib/appwrite/server";
-import { AppwriteException } from "node-appwrite";
+import { getImage } from "@/lib/data-service/images";
+import { NotFoundError, UnauthorizedError } from "@/lib/errors";
 
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ imageId: string }> },
 ) {
-  const session = await auth();
-
-  if (!session?.user)
-    return new Response("You must be logged in", { status: 401 });
-
   const { imageId } = await params;
-  const bucketId = process.env.APPWRITE_POST_IMAGES_BUCKET_ID!;
 
   try {
-    const [meta, file] = await Promise.all([
-      storage.getFile({ bucketId, fileId: imageId }),
-      storage.getFileView({ bucketId, fileId: imageId }),
-    ]);
+    const { data, mimeType } = await getImage(imageId);
 
-    if (!meta.mimeType.startsWith("image/"))
+    if (!mimeType.startsWith("image/"))
       return new Response("Not an image", { status: 415 });
 
-    return new Response(file, {
+    return new Response(data, {
       headers: {
-        "Content-Type": meta.mimeType,
+        "Content-Type": mimeType,
         "Cache-Control": "private, max-age=31536000, immutable",
         "X-Content-Type-Options": "nosniff",
       },
     });
   } catch (error) {
-    if (error instanceof AppwriteException && error.code === 404)
+    if (error instanceof UnauthorizedError)
+      return new Response("Unauthorized", { status: 401 });
+
+    if (error instanceof NotFoundError)
       return new Response("Image not found", { status: 404 });
 
     console.error("Failed to get image:", error);

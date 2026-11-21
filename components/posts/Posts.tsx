@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { getSession } from "@/lib/session";
 import { getPosts } from "@/lib/data-service/posts";
 import PostCard from "@/components/posts/PostCard";
 import ScrollToPost from "@/components/posts/ScrollToPost";
@@ -13,14 +13,18 @@ export default async function Posts({
   userId,
   emptyText = "Be the first to share something.",
 }: PostsProps) {
-  const session = await auth();
-  const { success, posts } = await getPosts({ userId });
+  const session = await getSession();
 
-  if (!success) return <PostsError />;
+  const posts = await getPosts({ userId }).catch((error) => {
+    console.error("Failed to load posts:", error);
+    return null;
+  });
+
+  if (!posts) return <PostsError />;
 
   if (posts.length === 0)
     return (
-      <div className="shadow-box motion-safe:animate-fade-up bg-surface rounded-xl p-8 text-center">
+      <div className="shadow-box bg-surface motion-safe:animate-fade-up rounded-xl p-8 text-center">
         <p className="text-lg font-semibold text-gray-900">No posts yet</p>
         <p className="mt-1 text-sm text-gray-500">{emptyText}</p>
       </div>

@@ -16,10 +16,15 @@ export default function PostMenu({ postId }: { postId: string }) {
   function handleDelete() {
     startTransition(async () => {
       try {
-        await deletePost(postId);
-        toast.success("Post deleted");
-      } catch (error) {
-        console.error("Failed to delete post:", error);
+        const result = await deletePost(postId);
+
+        if (result.success === false) {
+          toast.error(result.error);
+          return;
+        }
+
+        toast.success("Post deleted successfully!");
+      } catch {
         toast.error("Couldn't delete the post. Please try again.");
       }
     });

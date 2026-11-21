@@ -1,5 +1,4 @@
-import { auth } from "@/auth";
-import { redirect } from "next/navigation";
+import { requirePageUser } from "@/lib/session";
 import LeftSidebar from "@/components/layout/LeftSidebar";
 import Header from "@/components/layout/Header";
 import PeopleSidebar from "@/components/layout/PeopleSidebar";
@@ -16,9 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function MainLayout({ children }: LayoutProps<"/">) {
-  const session = await auth();
-
-  if (!session) redirect("/login");
+  const user = await requirePageUser();
 
   return (
     <div className="min-h-dvh bg-gray-100 md:flex md:h-dvh md:flex-col md:overflow-hidden">
@@ -30,7 +27,7 @@ export default async function MainLayout({ children }: LayoutProps<"/">) {
         <PeopleSidebar />
       </div>
 
-      <MobileNav user={session.user} />
+      <MobileNav user={user} />
     </div>
   );
 }

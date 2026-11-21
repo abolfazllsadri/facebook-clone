@@ -1,66 +1,35 @@
 "use server";
 
-import { auth } from "@/auth";
-import { tablesDB } from "@/lib/appwrite/server";
-import { AppwriteException } from "node-appwrite";
 import { revalidatePath } from "next/cache";
-import { likeRowId } from "@/lib/data-service/likes";
+import { postExists } from "@/lib/data-service/posts";
+import * as likeService from "@/lib/data-service/likes";
+import { toActionError } from "@/lib/errors";
+import { isValidId } from "@/lib/validation";
 import type { ActionResult } from "@/lib/types";
-
-const databaseId = process.env.APPWRITE_DATABASE_ID!;
-const likesTableId = process.env.APPWRITE_LIKES_TABLE_ID!;
 
 /** Sets the final state (liked or not) */
 export async function setLike(
   postId: string,
   liked: boolean,
 ): Promise<ActionResult> {
-  const session = await auth();
-
-  if (!session?.user) return { success: false, error: "Please sign in again." };
-
-  if (!postId || typeof postId !== "string")
-    return { success: false, error: "Invalid post." };
-
-  const userId = session.user.id;
-  const rowId = likeRowId(postId, userId);
+  if (!isValidId(postId)) return { success: false, error: "Invalid post." };
 
   try {
     if (liked) {
-      // Make sure the post exists before liking it
-      await tablesDB.getRow({
-        databaseId,
-        tableId: process.env.APPWRITE_POSTS_TABLE_ID!,
-        rowId: postId,
-      });
+      const isPostExists = await postExists(postId);
 
-      await tablesDB.createRow({
-        databaseId,
-        tableId: likesTableId,
-        rowId,
-        data: { postId, userId },
-      });
+      if (!isPostExists)
+        return { success: false, error: "This post no longer exists." };
+
+      await likeService.addLike(postId);
     } else {
-      await tablesDB.deleteRow({ databaseId, tableId: likesTableId, rowId });
+      await likeService.removeLike(postId);
     }
 
     revalidatePath("/", "layout");
 
     return { success: true };
   } catch (error) {
-    // 409: already liked. 404 on unlike: already unliked.
-    if (
-      liked === false &&
-      error instanceof AppwriteException &&
-      error.code === 404
-    )
-      return { success: true };
-
-    if (liked && error instanceof AppwriteException && error.code === 409)
-      return { success: true };
-
-    console.error("Failed to update like:", error);
-
-    return { success: false, error: "Couldn't update your like." };
+    return toActionError(error, "Couldn't update your like.");
   }
 }
