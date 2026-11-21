@@ -5,52 +5,44 @@ import {
   ArrowLeftIcon,
   MagnifyingGlassIcon as SearchIcon,
 } from "@heroicons/react/24/outline";
-
+import { MIN_SEARCH_LENGTH } from "@/lib/validation";
 import Logo from "@/components/ui/Logo";
 import SearchInput from "@/components/search/SearchInput";
 import SearchResults from "@/components/search/SearchResults";
 import type { SearchPost } from "@/lib/types";
 
+type SearchResponse = { query: string; posts: SearchPost[]; failed: boolean };
+
 export default function SearchBox() {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchPost[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [response, setResponse] = useState<SearchResponse | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
 
   const searchRef = useRef<HTMLDivElement>(null);
 
   const queryValue = query.trim();
+  const canSearch = queryValue.length >= MIN_SEARCH_LENGTH;
 
-  function openSearch() {
-    setIsSearchOpen(true);
-  }
+  // Only an answer for the current text counts
+  const current = response?.query === queryValue ? response : null;
+
+  // Derived, not stored: a valid query that has no answer yet
+  const isLoading = canSearch && !current;
 
   function closeSearch() {
-    setIsSearchOpen(false);
     setQuery("");
-    setResults([]);
-    setIsLoading(false);
-  }
-
-  function handleQueryChange(value: string) {
-    setQuery(value);
-
-    if (value.trim().length < 3) {
-      setResults([]);
-      setIsLoading(false);
-    }
+    setResponse(null);
+    setIsSearchOpen(false);
   }
 
   useEffect(() => {
-    if (!isSearchOpen) return;
+    if (!isSearchOpen || !canSearch) return;
 
     const controller = new AbortController();
 
     const timer = setTimeout(async () => {
       try {
-        setIsLoading(true);
-
         const res = await fetch(
           `/api/search?q=${encodeURIComponent(queryValue)}`,
           { signal: controller.signal },
@@ -60,14 +52,12 @@ export default function SearchBox() {
 
         const data: { posts: SearchPost[] } = await res.json();
 
-        setResults(data.posts);
-      } catch (error) {
-        if (error instanceof Error && error.name === "AbortError") return;
+        setResponse({ query: queryValue, posts: data.posts, failed: false });
+      } catch {
+        // An aborted request belongs to an older query, so it is ignored
+        if (controller.signal.aborted) return;
 
-        console.error("Search error:", error);
-        setResults([]);
-      } finally {
-        setIsLoading(false);
+        setResponse({ query: queryValue, posts: [], failed: true });
       }
     }, 300);
 
@@ -75,15 +65,15 @@ export default function SearchBox() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [queryValue, isSearchOpen]);
+  }, [queryValue, canSearch, isSearchOpen]);
 
   useEffect(() => {
+    if (!isSearchOpen) return;
+
     function handleClickOutside(e: MouseEvent) {
       if (searchRef.current && !searchRef.current.contains(e.target as Node))
         closeSearch();
     }
-
-    if (!isSearchOpen) return;
 
     document.addEventListener("mousedown", handleClickOutside);
 
@@ -97,18 +87,19 @@ export default function SearchBox() {
       {/* DESKTOP */}
       <button
         type="button"
-        onClick={openSearch}
+        onClick={() => setIsSearchOpen(true)}
         className="hidden h-10 w-60 cursor-text items-center rounded-full bg-gray-200/60 px-3 text-[15px] text-gray-500 xl:flex"
       >
         <SearchIcon className="h-4.5 w-4.5 stroke-2 text-gray-500" />
-        <span className="ml-2 font-normal">Search Facebook</span>
+        <span className="ml-1.5 pt-1 font-normal">Search Facebook</span>
       </button>
 
       {/* MOBILE */}
       <button
         type="button"
-        onClick={openSearch}
-        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-gray-200/60 px-3 xl:hidden"
+        aria-label="Search posts"
+        onClick={() => setIsSearchOpen(true)}
+        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-gray-200/60 xl:hidden"
       >
         <SearchIcon className="h-4.5 w-4.5 stroke-2 text-gray-500" />
       </button>
@@ -122,6 +113,7 @@ export default function SearchBox() {
             <button
               type="button"
               onClick={closeSearch}
+              aria-label="Close search"
               className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition hover:bg-gray-100"
             >
               <ArrowLeftIcon className="h-4.5 w-4.5 stroke-3 text-gray-500" />
@@ -130,18 +122,19 @@ export default function SearchBox() {
             <SearchInput
               id="search-overlay"
               value={query}
-              onChange={handleQueryChange}
+              onChange={setQuery}
               autoFocus
+              onClose={closeSearch}
               isFocused={isFocused}
               onIsFocused={setIsFocused}
-              onClose={closeSearch}
             />
           </div>
 
           <SearchResults
             query={queryValue}
-            results={results}
+            results={current?.posts ?? []}
             isLoading={isLoading}
+            failed={current?.failed ?? false}
             onClose={closeSearch}
           />
         </div>

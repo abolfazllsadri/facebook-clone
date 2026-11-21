@@ -3,21 +3,24 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { MagnifyingGlassIcon as SearchIcon } from "@heroicons/react/24/outline";
-import { formatPostTime } from "@/lib/utils";
+import { MIN_SEARCH_LENGTH } from "@/lib/validation";
 import Spinner from "@/components/ui/Spinner";
+import RelativeTime from "@/components/ui/RelativeTime";
 import type { SearchPost } from "@/lib/types";
 
 type SearchResultsProps = {
   query: string;
-  isLoading: boolean;
-  onClose: () => void;
   results: SearchPost[];
+  isLoading: boolean;
+  failed: boolean;
+  onClose: () => void;
 };
 
 export default function SearchResults({
   query,
   results,
   isLoading,
+  failed,
   onClose,
 }: SearchResultsProps) {
   const router = useRouter();
@@ -27,70 +30,76 @@ export default function SearchResults({
     router.push(`/?post=${id}`);
   }
 
+  if (query.length < MIN_SEARCH_LENGTH)
+    return (
+      <div className="px-2 py-4">
+        <Message>{`Type at least ${MIN_SEARCH_LENGTH} characters to search posts.`}</Message>
+      </div>
+    );
+
   return (
     <div className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto px-2 py-4">
       {isLoading && <Spinner />}
 
-      {!isLoading && results.length === 0 && query.length > 0 && (
-        <p className="text-center text-[15px] text-gray-500">No posts found</p>
+      {!isLoading && failed && (
+        <Message>Couldn&apos;t search. Try again.</Message>
       )}
 
-      {!isLoading && query.length === 0 && (
-        <p className="text-center text-[15px] text-gray-500">
-          No recent searches
-        </p>
+      {!isLoading && !failed && results.length === 0 && (
+        <Message>No posts found</Message>
       )}
 
       {!isLoading && results.length > 0 && (
         <ul className="flex flex-col gap-1">
           {results.map(({ id, content, createdAt, user, imageId }) => (
-            <li
-              key={id}
-              onClick={() => handlePostClick(id)}
-              className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1 transition hover:bg-gray-200/60"
-            >
-              {imageId ? (
-                <Image
-                  src={`/api/images/${imageId}`}
-                  width={36}
-                  height={36}
-                  alt="Post image"
-                  className="h-9 w-9 shrink-0 rounded-lg border-2 border-gray-200 object-contain"
-                />
-              ) : (
-                <button
-                  type="button"
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-gray-100"
-                >
-                  <SearchIcon className="h-4.5 w-4.5 stroke-3 text-gray-500" />
-                </button>
-              )}
+            <li key={id}>
+              <button
+                type="button"
+                onClick={() => handlePostClick(id)}
+                className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-left transition hover:bg-gray-200/60"
+              >
+                {imageId ? (
+                  <Image
+                    src={`/api/images/${imageId}`}
+                    width={36}
+                    height={36}
+                    alt="Post image"
+                    className="h-9 w-9 shrink-0 rounded-lg border-2 border-gray-200 object-cover"
+                  />
+                ) : (
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100">
+                    <SearchIcon className="h-4.5 w-4.5 stroke-3 text-gray-500" />
+                  </span>
+                )}
 
-              <div className="flex flex-1 flex-col">
-                <p className="text-sm font-semibold">
-                  {user?.name ?? "Unknown user"}
-                </p>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span dir="auto" className="truncate text-sm font-semibold">
+                    {user?.name ?? "Unknown user"}
+                  </span>
 
-                <p className="flex items-center gap-1 text-xs leading-none whitespace-nowrap text-gray-600">
-                  <span className="leading-none">{content}</span>
-                  <span className="pb-2 text-sm leading-none font-bold">.</span>
-                  <span>{formatPostTime(createdAt)}</span>
-                </p>
-              </div>
+                  <span className="flex items-center gap-1 text-xs text-gray-600">
+                    <span dir="auto" className="truncate">
+                      {content}
+                    </span>
 
-              {user?.image && (
-                <Image
-                  src={user.image}
-                  alt="User avatar"
-                  width={36}
-                  height={36}
-                  className="rounded-lg object-contain"
-                />
-              )}
+                    <span aria-hidden>·</span>
+
+                    <span className="shrink-0">
+                      <RelativeTime date={createdAt} showTooltip={false} />
+                    </span>
+                  </span>
+                </span>
+              </button>
             </li>
           ))}
         </ul>
       )}
     </div>
+  );
+}
+
+function Message({ children }: { children: string }) {
+  return (
+    <p className="py-2 text-center text-[15px] text-gray-500">{children}</p>
   );
 }
