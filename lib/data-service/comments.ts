@@ -108,7 +108,7 @@ export async function deleteComment(commentId: string): Promise<void> {
   await tablesDB.deleteRow({ ...base, rowId: commentId });
 }
 
-/** Used when a post is deleted, so no orphan comments stay in the table */
+/** Used when a post is deleted */
 export async function deleteCommentsOfPost(postId: string) {
   await requireUser();
 
