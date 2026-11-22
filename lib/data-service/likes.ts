@@ -1,20 +1,12 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { Query } from "node-appwrite";
 import { tablesDB } from "@/lib/appwrite/client";
 import { DATABASE_ID, LIKES_TABLE_ID } from "@/lib/appwrite/config";
 import { isConflict, isNotFound } from "@/lib/appwrite/errors";
 import { requireUser } from "@/lib/session";
+import { pairRowId } from "@/lib/appwrite/ids";
 
 const base = { databaseId: DATABASE_ID, tableId: LIKES_TABLE_ID };
-
-/** The same post + user always gives the same row id */
-function likeRowId(postId: string, userId: string) {
-  return createHash("sha256")
-    .update(`${postId}:${userId}`)
-    .digest("hex")
-    .slice(0, 36);
-}
 
 export type LikeInfo = { likeCount: number; likedByMe: boolean };
 
@@ -45,11 +37,12 @@ export async function getLikeInfo(postIds: string[], userId?: string) {
 
 export async function addLike(postId: string) {
   const user = await requireUser();
+  const rowId = pairRowId(postId, user.id ?? "");
 
   await tablesDB
     .createRow({
       ...base,
-      rowId: likeRowId(postId, user.id ?? ""),
+      rowId,
       data: { postId, userId: user.id },
     })
     .catch((error) => {
@@ -59,15 +52,14 @@ export async function addLike(postId: string) {
 
 export async function removeLike(postId: string) {
   const user = await requireUser();
+  const rowId = pairRowId(postId, user.id ?? "");
 
-  await tablesDB
-    .deleteRow({ ...base, rowId: likeRowId(postId, user.id ?? "") })
-    .catch((error) => {
-      if (!isNotFound(error)) throw error;
-    });
+  await tablesDB.deleteRow({ ...base, rowId }).catch((error) => {
+    if (!isNotFound(error)) throw error;
+  });
 }
 
-/** Used when a post is deleted, so no orphan likes stay in the table */
+/** Used when a post is deleted */
 export async function deleteLikesOfPost(postId: string) {
   await requireUser();
 
