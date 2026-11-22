@@ -6,6 +6,7 @@ import { isValidId } from "@/lib/validation";
 import * as commentService from "@/lib/data-service/comments";
 import * as likeService from "@/lib/data-service/likes";
 import * as postService from "@/lib/data-service/posts";
+import * as saveService from "@/lib/data-service/saves";
 import type { ActionResult, PostRecord } from "@/lib/types";
 
 type CreatePostResult = ActionResult<{ post: PostRecord }>;
@@ -39,6 +40,7 @@ export async function deletePost(postId: string): Promise<ActionResult> {
     const cleanups = await Promise.allSettled([
       likeService.deleteLikesOfPost(postId),
       commentService.deleteCommentsOfPost(postId),
+      saveService.deleteSavesOfPost(postId),
     ]);
 
     for (const cleanup of cleanups)

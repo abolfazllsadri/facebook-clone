@@ -34,6 +34,7 @@ export type Post = PostRecord & {
   likeCount: number;
   likedByMe: boolean;
   commentCount: number;
+  savedByMe: boolean;
 };
 
 export type SearchPost = Omit<PostRecord, "userId"> & {

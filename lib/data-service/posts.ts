@@ -1,5 +1,5 @@
 import "server-only";
-import { ID, Query } from "node-appwrite";
+import { type Models, ID, Query } from "node-appwrite";
 import { tablesDB } from "@/lib/appwrite/client";
 import { DATABASE_ID, POSTS_TABLE_ID } from "@/lib/appwrite/config";
 import { notFoundToNull } from "@/lib/appwrite/errors";
@@ -7,6 +7,7 @@ import { getCommentCounts } from "@/lib/data-service/comments";
 import { deleteImage, uploadImage } from "@/lib/data-service/images";
 import { getLikeInfo } from "@/lib/data-service/likes";
 import { getAuthors } from "@/lib/data-service/users";
+import { getSavedIds, getSavedPostIds } from "@/lib/data-service/saves";
 import { ForbiddenError, ValidationError } from "@/lib/errors";
 import { requireUser } from "@/lib/session";
 import { MIN_SEARCH_LENGTH, validatePostInput } from "@/lib/validation";
@@ -26,23 +27,18 @@ export async function postExists(postId: string) {
   return row !== null;
 }
 
-/** Get newest posts first. with userId only that user's posts (profile page) */
-export async function getPosts(options?: { userId?: string }): Promise<Post[]> {
-  const user = await requireUser();
-
-  const queries = [Query.orderDesc("$createdAt"), Query.limit(POSTS_LIMIT)];
-
-  if (options?.userId) queries.push(Query.equal("userId", options.userId));
-
-  const { rows } = await tablesDB.listRows({ ...base, queries });
-
+/** Turns post rows into full posts (author, likes, comments, saved state) */
+async function toPosts(
+  rows: Models.DefaultRow[],
+  userId: string,
+): Promise<Post[]> {
   const postIds = rows.map((post) => post.$id);
 
-  // Authors, likes and comment counts are independent.
-  const [authors, likeInfo, commentCounts] = await Promise.all([
+  const [authors, likeInfo, commentCounts, savedIds] = await Promise.all([
     getAuthors(rows.map((post) => post.userId)),
-    getLikeInfo(postIds, user.id),
+    getLikeInfo(postIds, userId),
     getCommentCounts(postIds),
+    getSavedIds(postIds, userId),
   ]);
 
   return rows.map((post) => ({
@@ -55,7 +51,32 @@ export async function getPosts(options?: { userId?: string }): Promise<Post[]> {
     likeCount: likeInfo.get(post.$id)?.likeCount ?? 0,
     likedByMe: likeInfo.get(post.$id)?.likedByMe ?? false,
     commentCount: commentCounts.get(post.$id) ?? 0,
+    savedByMe: savedIds.has(post.$id),
   }));
+}
+
+/** Get newest posts first. with userId only that user's posts (profile page), ``savedOnly`` means only the posts the current user saved */
+export async function getPosts(options?: {
+  userId?: string;
+  savedOnly?: boolean;
+}): Promise<Post[]> {
+  const user = await requireUser();
+
+  const queries = [Query.orderDesc("$createdAt"), Query.limit(POSTS_LIMIT)];
+
+  if (options?.userId) queries.push(Query.equal("userId", options.userId));
+
+  if (options?.savedOnly) {
+    const savedPostIds = await getSavedPostIds();
+
+    if (savedPostIds.length === 0) return [];
+
+    queries.push(Query.equal("$id", savedPostIds));
+  }
+
+  const { rows } = await tablesDB.listRows({ ...base, queries });
+
+  return toPosts(rows, user.id ?? "");
 }
 
 export async function createPost(input: {
