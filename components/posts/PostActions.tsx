@@ -9,6 +9,7 @@ import {
 import { HandThumbUpIcon as LikeIcon } from "@heroicons/react/24/solid";
 import { setLike } from "@/lib/actions/like";
 import CommentSection from "@/components/posts/CommentSection";
+import SaveButton from "@/components/posts/SaveButton";
 import type { Post, User } from "@/lib/types";
 
 type PostActionsProps = {
@@ -104,6 +105,8 @@ export default function PostActions({ post, currentUser }: PostActionsProps) {
           <LinkIcon className="h-5.5 w-5.5 shrink-0 stroke-2" />
           <span className="truncate text-xs font-semibold">Copy link</span>
         </button>
+
+        <SaveButton postId={post.id} saved={post.savedByMe} />
       </div>
 
       {isCommentsOpen && currentUser && (

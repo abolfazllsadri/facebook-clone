@@ -6,16 +6,18 @@ import PostsError from "@/components/posts/PostsError";
 
 type PostsProps = {
   userId?: string;
+  savedOnly?: boolean; // only posts the current user saved
   emptyText?: string;
 };
 
 export default async function Posts({
   userId,
+  savedOnly,
   emptyText = "Be the first to share something.",
 }: PostsProps) {
   const session = await getSession();
 
-  const posts = await getPosts({ userId }).catch((error) => {
+  const posts = await getPosts({ userId, savedOnly }).catch((error) => {
     console.error("Failed to load posts:", error);
     return null;
   });
