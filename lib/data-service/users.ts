@@ -4,7 +4,10 @@ import { type Models, Query } from "node-appwrite";
 import { tablesDB } from "@/lib/appwrite/client";
 import { DATABASE_ID, USERS_TABLE_ID } from "@/lib/appwrite/config";
 import { requireUser } from "@/lib/session";
-import type { Author } from "@/lib/types";
+import { ValidationError } from "@/lib/errors";
+import { notFoundToNull } from "@/lib/appwrite/errors";
+import { isValidId, normalizeBio, validateBio } from "@/lib/validation";
+import type { Author, Profile } from "@/lib/types";
 
 function toAuthor(row: Models.DefaultRow): Author {
   return { id: row.$id, name: row.name || null, image: row.image || null };
@@ -30,14 +33,16 @@ export async function getAuthors(userIds: string[]) {
 }
 
 /** One author. cached, so a page and its generateMetadata share one request */
-export const getAuthor = cache(async (id: string) => {
+export const getAuthor = cache(async (id: string): Promise<Profile | null> => {
   await requireUser();
 
-  if (!id || id.length > 36) return null;
+  if (!isValidId(id)) return null;
 
-  const authors = await getAuthors([id]);
+  const row = await tablesDB
+    .getRow({ databaseId: DATABASE_ID, tableId: USERS_TABLE_ID, rowId: id })
+    .catch(notFoundToNull);
 
-  return authors.get(id) ?? null;
+  return row ? { ...toAuthor(row), bio: row.bio || null } : null;
 });
 
 /** Newest users first (People page and right sidebar) */
@@ -60,4 +65,21 @@ export async function getRecentUsers({
     .filter((row) => row.$id !== excludeId)
     .slice(0, limit)
     .map(toAuthor);
+}
+
+/** Only the signed-in user can change their own bio (the id comes from the session) */
+export async function updateBio(rawBio: string) {
+  const user = await requireUser();
+
+  const bio = normalizeBio(rawBio);
+  const error = validateBio(bio);
+
+  if (error) throw new ValidationError(error);
+
+  await tablesDB.updateRow({
+    databaseId: DATABASE_ID,
+    tableId: USERS_TABLE_ID,
+    rowId: user.id ?? "",
+    data: { bio: bio || null },
+  });
 }

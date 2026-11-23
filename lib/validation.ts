@@ -11,6 +11,8 @@ export const ALLOWED_IMAGE_TYPES = [
 
 export const MIN_SEARCH_LENGTH = 2;
 
+export const MAX_BIO_LENGTH = 160;
+
 /** Appwrite row ids are at most 36 characters */
 export function isValidId(id: unknown): id is string {
   return typeof id === "string" && id.length > 0 && id.length <= 36;
@@ -53,4 +55,15 @@ export function validateEditedContent(content: string, hasImage: boolean) {
     return `Posts can be at most ${MAX_CONTENT_LENGTH} characters.`;
 
   return null;
+}
+
+// A bio is one line: any run of spaces and new lines becomes a single space
+export function normalizeBio(bio: string) {
+  return bio.replace(/\s+/g, " ").trim();
+}
+
+export function validateBio(bio: string) {
+  return bio.length > MAX_BIO_LENGTH
+    ? `Bio can be at most ${MAX_BIO_LENGTH} characters.`
+    : null;
 }

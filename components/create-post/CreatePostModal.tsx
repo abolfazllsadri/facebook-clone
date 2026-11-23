@@ -17,7 +17,7 @@ type ModalProps = {
   onClose: () => void;
 };
 
-function CreatePostModal({ isOpen, onClose, user }: ModalProps) {
+export default function CreatePostModal({ isOpen, onClose, user }: ModalProps) {
   return (
     <Dialog open={isOpen} onClose={onClose} className="relative z-300">
       <DialogBackdrop
@@ -49,5 +49,3 @@ function CreatePostModal({ isOpen, onClose, user }: ModalProps) {
     </Dialog>
   );
 }
-
-export default CreatePostModal;

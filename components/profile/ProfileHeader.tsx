@@ -5,18 +5,21 @@ import Avatar from "@/components/ui/Avatar";
 import ProfileCover from "@/components/profile/ProfileCover";
 import ProfileStats from "@/components/profile/ProfileStats";
 import CopyLinkButton from "@/components/ui/CopyLinkButton";
+import EditBioButton from "@/components/profile/EditBioButton";
 import type { Author } from "@/lib/types";
 
 type ProfileHeaderProps = {
   author: Author;
   isOwnProfile: boolean;
   stats: { postCount: number; lastPostAt: string | null } | null;
+  bio: string | null;
 };
 
 export default function ProfileHeader({
   stats,
   author,
   isOwnProfile,
+  bio,
 }: ProfileHeaderProps) {
   const name = author.name || "Unknown user";
 
@@ -41,6 +44,21 @@ export default function ProfileHeader({
           >
             {name}
           </h1>
+
+          {bio ? (
+            <p
+              dir="auto"
+              className="mt-1 max-w-prose text-pretty wrap-break-word text-gray-700"
+            >
+              {bio}
+            </p>
+          ) : (
+            isOwnProfile && (
+              <p className="mt-1 text-sm text-gray-500">
+                Add a short bio so people know who you are.
+              </p>
+            )
+          )}
         </div>
 
         {/* Under the text on narrow cards, top-right beside the avatar on wide ones */}
@@ -50,6 +68,8 @@ export default function ProfileHeader({
             path={profileHref(author.id)}
             className="inline-flex items-center gap-2 whitespace-nowrap"
           />
+
+          {isOwnProfile && <EditBioButton initialBio={bio ?? ""} />}
 
           <form action={logout} className="flex-1 @xl:flex-none">
             <button

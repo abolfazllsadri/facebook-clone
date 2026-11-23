@@ -36,6 +36,7 @@ export default async function Page({ params }: PageProps<"/profile/[id]">) {
       <ProfileHeader
         stats={stats}
         author={author}
+        bio={author.bio}
         isOwnProfile={isOwnProfile}
       />
 

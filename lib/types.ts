@@ -12,6 +12,8 @@ export type Author = {
   image: string | null;
 };
 
+export type Profile = Author & { bio: string | null };
+
 export type PostRecord = {
   id: string;
   userId: string;

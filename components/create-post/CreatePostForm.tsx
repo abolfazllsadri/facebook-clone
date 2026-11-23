@@ -88,7 +88,7 @@ export default function CreatePostForm({ user, onClose }: CreatePostFormProps) {
       {isPending && <PostingOverlay />}
 
       <form className="flex min-h-0 flex-1 flex-col" onSubmit={handleSubmit}>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        <div className="min-h-0 flex-1 scrollbar-thin overflow-y-auto p-4">
           <UserInfo user={user} />
 
           <textarea
@@ -99,7 +99,7 @@ export default function CreatePostForm({ user, onClose }: CreatePostFormProps) {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder={`What's on your mind, ${username}?`}
-            className="my-2 w-full resize-none overflow-x-hidden bg-transparent text-2xl placeholder:text-[22px] focus:outline-none"
+            className="my-2 mt-3 inline-block w-full resize-none scrollbar-thin overflow-x-hidden bg-transparent text-2xl placeholder:text-[22px] focus:outline-none"
           />
 
           {preview && (

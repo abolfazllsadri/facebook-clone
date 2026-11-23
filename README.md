@@ -22,6 +22,7 @@ A social app built with Next.js: share posts and photos, like, comment, save pos
 - Light and dark theme, fully responsive, soft animations that respect `prefers-reduced-motion`
 - Friendly error and 404 pages, toasts for every failure
 - Persian and English text work together (`dir="auto"`, Vazirmatn font)
+- Editable profile bio (one short line)
 
 ## Tech stack
 
