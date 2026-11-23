@@ -7,11 +7,7 @@ import MainScroll from "@/components/layout/MainScroll";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: {
-    template: "%s | Facebook Clone",
-    default: "Facebook Clone",
-  },
-  description: "This is a simple facebook clone website.",
+  robots: { index: false, follow: false },
 };
 
 export default async function MainLayout({ children }: LayoutProps<"/">) {

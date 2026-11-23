@@ -2,6 +2,12 @@ import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 import Logo from "@/components/ui/Logo";
 import LoginForm from "@/components/auth/LoginForm";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Log in",
+  description: "Sign in with Google to share posts, photos and comments.",
+};
 
 export default async function LoginPage() {
   const session = await getSession();
