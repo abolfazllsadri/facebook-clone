@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { PaperAirplaneIcon } from "@heroicons/react/24/solid";
 import { toast } from "sonner";
 import { MAX_COMMENT_LENGTH, validateComment } from "@/lib/validation";
-import { createComment } from "@/lib/actions/comment";
+import { createComment } from "@/actions/comment";
 import Avatar from "@/components/ui/Avatar";
 import Tooltip from "@/components/ui/Tooltip";
 import type { PostComment, User } from "@/lib/types";

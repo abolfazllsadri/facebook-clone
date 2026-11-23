@@ -8,9 +8,13 @@ import { deleteImage, uploadImage } from "@/lib/data-service/images";
 import { getLikeInfo } from "@/lib/data-service/likes";
 import { getAuthors } from "@/lib/data-service/users";
 import { getSavedIds, getSavedPostIds } from "@/lib/data-service/saves";
-import { ForbiddenError, ValidationError } from "@/lib/errors";
+import { ForbiddenError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requireUser } from "@/lib/session";
-import { MIN_SEARCH_LENGTH, validatePostInput } from "@/lib/validation";
+import {
+  MIN_SEARCH_LENGTH,
+  validateEditedContent,
+  validatePostInput,
+} from "@/lib/validation";
 import type { Post, PostRecord, SearchPost } from "@/lib/types";
 
 const base = { databaseId: DATABASE_ID, tableId: POSTS_TABLE_ID };
@@ -52,6 +56,10 @@ async function toPosts(
     likedByMe: likeInfo.get(post.$id)?.likedByMe ?? false,
     commentCount: commentCounts.get(post.$id) ?? 0,
     savedByMe: savedIds.has(post.$id),
+    edited:
+      new Date(post.$updatedAt).getTime() -
+        new Date(post.$createdAt).getTime() >
+      1000,
   }));
 }
 
@@ -112,6 +120,30 @@ export async function createPost(input: {
 
     throw error;
   }
+}
+
+export async function updatePost(postId: string, rawContent: string) {
+  const user = await requireUser();
+
+  const post = await tablesDB
+    .getRow({ ...base, rowId: postId })
+    .catch(notFoundToNull);
+
+  if (!post) throw new NotFoundError("This post no longer exists.");
+
+  // Only the author can edit their own post
+  if (post.userId !== user.id)
+    throw new ForbiddenError("You can only edit your own posts.");
+
+  const content = rawContent.trim();
+  const problem = validateEditedContent(content, Boolean(post.imageId));
+
+  if (problem) throw new ValidationError(problem);
+
+  // Nothing changed: skip the write so "Edited" does not appear for no reason
+  if (content === post.content) return;
+
+  await tablesDB.updateRow({ ...base, rowId: postId, data: { content } });
 }
 
 export async function deletePost(postId: string): Promise<void> {

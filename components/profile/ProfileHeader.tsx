@@ -1,4 +1,4 @@
-import { logout } from "@/lib/actions/auth";
+import { logout } from "@/actions/auth";
 import { profileHref } from "@/lib/utils";
 import { ArrowRightStartOnRectangleIcon as LogoutIcon } from "@heroicons/react/24/outline";
 import Avatar from "@/components/ui/Avatar";

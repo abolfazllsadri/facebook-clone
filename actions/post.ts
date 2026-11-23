@@ -30,6 +30,26 @@ export async function createPost(
   }
 }
 
+export async function updatePost(
+  postId: string,
+  content: string,
+): Promise<ActionResult> {
+  if (!isValidId(postId)) return { success: false, error: "Invalid post." };
+
+  try {
+    await postService.updatePost(
+      postId,
+      typeof content === "string" ? content : "",
+    );
+
+    revalidatePath("/", "layout");
+
+    return { success: true };
+  } catch (error) {
+    return toActionError(error, "Couldn't save your changes.");
+  }
+}
+
 export async function deletePost(postId: string): Promise<ActionResult> {
   if (!isValidId(postId)) return { success: false, error: "Invalid post." };
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { deleteComment } from "@/lib/actions/comment";
+import { deleteComment } from "@/actions/comment";
 import { profileHref } from "@/lib/utils";
 import Avatar from "@/components/ui/Avatar";
 import RelativeTime from "@/components/ui/RelativeTime";

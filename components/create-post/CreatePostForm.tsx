@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { XMarkIcon as CloseIcon } from "@heroicons/react/24/outline";
 import { toast } from "sonner";
 
-import { createPost } from "@/lib/actions/post";
+import { createPost } from "@/actions/post";
 import { validateImage, validatePostInput } from "@/lib/validation";
 import UserInfo from "@/components/ui/UserInfo";
 import EmojiPicker from "@/components/create-post/EmojiPicker";

@@ -4,7 +4,7 @@ import { useOptimistic, useTransition } from "react";
 import { BookmarkIcon as BookmarkOutline } from "@heroicons/react/24/outline";
 import { BookmarkIcon as BookmarkSolid } from "@heroicons/react/24/solid";
 import { toast } from "sonner";
-import { setSaved } from "@/lib/actions/save";
+import { setSaved } from "@/actions/save";
 
 type SaveButtonProps = {
   postId: string;

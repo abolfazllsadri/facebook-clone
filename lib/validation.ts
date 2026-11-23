@@ -44,3 +44,13 @@ export function validateComment(content: string) {
 
   return null;
 }
+
+/** Only the text can change, the photo stays as it is */
+export function validateEditedContent(content: string, hasImage: boolean) {
+  if (!content && !hasImage) return "Write something or keep the photo.";
+
+  if (content.length > MAX_CONTENT_LENGTH)
+    return `Posts can be at most ${MAX_CONTENT_LENGTH} characters.`;
+
+  return null;
+}

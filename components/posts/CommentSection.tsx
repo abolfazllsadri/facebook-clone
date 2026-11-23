@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getComments } from "@/lib/actions/comment";
+import { getComments } from "@/actions/comment";
 import CommentForm from "@/components/comments/CommentForm";
 import CommentItem from "@/components/comments/CommentItem";
 import type { PostComment, User } from "@/lib/types";

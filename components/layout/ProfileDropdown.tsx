@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { logout } from "@/lib/actions/auth";
+import { logout } from "@/actions/auth";
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import {
   ArrowRightStartOnRectangleIcon as LogoutIcon,

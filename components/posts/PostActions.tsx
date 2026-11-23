@@ -7,7 +7,7 @@ import {
   ChatBubbleOvalLeftIcon as CommentIcon,
 } from "@heroicons/react/24/outline";
 import { HandThumbUpIcon as LikeIcon } from "@heroicons/react/24/solid";
-import { setLike } from "@/lib/actions/like";
+import { setLike } from "@/actions/like";
 import CommentSection from "@/components/posts/CommentSection";
 import SaveButton from "@/components/posts/SaveButton";
 import type { Post, User } from "@/lib/types";

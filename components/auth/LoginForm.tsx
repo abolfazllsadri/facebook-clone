@@ -1,4 +1,4 @@
-import { signInWithGoogle } from "@/lib/actions/auth";
+import { signInWithGoogle } from "@/actions/auth";
 import GoogleButton from "@/components/auth/GoogleButton";
 
 export default function LoginForm() {

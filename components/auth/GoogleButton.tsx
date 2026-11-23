@@ -4,7 +4,7 @@ export default function GoogleButton() {
   return (
     <button
       type="submit"
-      className="bg-surface shadow-box flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-100"
+      className="bg-surface flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm font-medium text-gray-900 shadow-2xs transition-all hover:bg-gray-50 active:scale-[0.99]"
     >
       <GoogleLogo />
       <span>Continue with Google</span>
