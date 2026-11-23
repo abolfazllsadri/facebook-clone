@@ -9,11 +9,14 @@ import { MIN_SEARCH_LENGTH } from "@/lib/validation";
 import Logo from "@/components/ui/Logo";
 import SearchInput from "@/components/search/SearchInput";
 import SearchResults from "@/components/search/SearchResults";
+import { useRecentSearches } from "@/components/search/useRecentSearches";
 import type { SearchPost } from "@/lib/types";
 
 type SearchResponse = { query: string; posts: SearchPost[]; failed: boolean };
 
-export default function SearchBox() {
+export default function SearchBox({ userId }: { userId: string }) {
+  const recent = useRecentSearches(userId);
+
   const [query, setQuery] = useState("");
   const [response, setResponse] = useState<SearchResponse | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -71,6 +74,8 @@ export default function SearchBox() {
     if (!isSearchOpen) return;
 
     function handleClickOutside(e: MouseEvent) {
+      recent.add(query);
+
       if (searchRef.current && !searchRef.current.contains(e.target as Node))
         closeSearch();
     }
@@ -78,7 +83,7 @@ export default function SearchBox() {
     document.addEventListener("mousedown", handleClickOutside);
 
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isSearchOpen]);
+  }, [isSearchOpen, recent, query]);
 
   return (
     <div className="flex items-center gap-2">
@@ -136,6 +141,10 @@ export default function SearchBox() {
             isLoading={isLoading}
             failed={current?.failed ?? false}
             onClose={closeSearch}
+            recent={recent.items}
+            onPickRecent={setQuery}
+            onRemoveRecent={recent.remove}
+            onClearRecent={recent.clear}
           />
         </div>
       )}

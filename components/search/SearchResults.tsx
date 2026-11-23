@@ -7,6 +7,7 @@ import { MIN_SEARCH_LENGTH } from "@/lib/validation";
 import Spinner from "@/components/ui/Spinner";
 import RelativeTime from "@/components/ui/RelativeTime";
 import type { SearchPost } from "@/lib/types";
+import RecentSearches from "@/components/search/RecentSearches";
 
 type SearchResultsProps = {
   query: string;
@@ -14,6 +15,10 @@ type SearchResultsProps = {
   isLoading: boolean;
   failed: boolean;
   onClose: () => void;
+  recent: string[];
+  onPickRecent: (query: string) => void;
+  onRemoveRecent: (query: string) => void;
+  onClearRecent: () => void;
 };
 
 export default function SearchResults({
@@ -22,6 +27,10 @@ export default function SearchResults({
   isLoading,
   failed,
   onClose,
+  recent,
+  onPickRecent,
+  onRemoveRecent,
+  onClearRecent,
 }: SearchResultsProps) {
   const router = useRouter();
 
@@ -32,9 +41,12 @@ export default function SearchResults({
 
   if (query.length < MIN_SEARCH_LENGTH)
     return (
-      <div className="px-2 py-4">
-        <Message>{`Type at least ${MIN_SEARCH_LENGTH} characters to search posts.`}</Message>
-      </div>
+      <RecentSearches
+        items={recent}
+        onPick={onPickRecent}
+        onRemove={onRemoveRecent}
+        onClear={onClearRecent}
+      />
     );
 
   return (
@@ -60,10 +72,10 @@ export default function SearchResults({
               >
                 {imageId ? (
                   <Image
-                    src={`/api/images/${imageId}`}
                     width={36}
                     height={36}
                     alt="Post image"
+                    src={`/api/images/${imageId}`}
                     className="h-9 w-9 shrink-0 rounded-lg border-2 border-gray-200 object-cover"
                   />
                 ) : (

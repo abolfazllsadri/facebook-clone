@@ -8,7 +8,7 @@ export default async function Header() {
 
   return (
     <header className="bg-surface fixed top-0 z-50 flex h-14 w-full items-center justify-between px-4 py-1 shadow-md md:grid md:grid-cols-[1fr_auto_1fr]">
-      <SearchBox />
+      <SearchBox userId={session?.user?.id ?? ""} />
       <HeaderNav />
       <div className="flex justify-end">
         <ProfileDropdown user={session?.user} />
