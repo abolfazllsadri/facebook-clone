@@ -9,7 +9,6 @@ import {
   DialogTitle,
 } from "@headlessui/react";
 import { XMarkIcon as CloseIcon } from "@heroicons/react/24/outline";
-import type { Dispatch, SetStateAction } from "react";
 
 type ModalProps = {
   user: User;
@@ -36,8 +35,8 @@ export default function CreatePostModal({ isOpen, onClose, user }: ModalProps) {
             </DialogTitle>
 
             <button
-              className="absolute top-2 right-2 flex cursor-pointer items-center justify-center rounded-full bg-gray-200 p-1.5 transition hover:bg-gray-300"
               onClick={onClose}
+              className="absolute top-2 right-2 flex cursor-pointer items-center justify-center rounded-full bg-gray-200 p-1.5 transition hover:bg-gray-300"
             >
               <CloseIcon className="h-5.5 w-5.5 stroke-2 text-gray-700" />
             </button>

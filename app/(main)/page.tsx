@@ -8,6 +8,8 @@ export default async function Home() {
 
   return (
     <PageContainer>
+      <h1 className="px-1 text-2xl font-bold text-gray-900">Home feed</h1>
+
       <CreatePostBar user={user} />
       <Posts />
     </PageContainer>

@@ -11,13 +11,6 @@ const inter = Inter({
   display: "swap",
 });
 
-const vazirmatn = Vazirmatn({
-  subsets: ["arabic"],
-  variable: "--font-vazirmatn",
-  preload: false,
-  adjustFontFallback: false,
-});
-
 // Browser UI color (address bar) follows the OS theme
 export const viewport: Viewport = {
   themeColor: [
@@ -44,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${vazirmatn.variable} scrollbar-thin scrollbar-thumb-gray-300 font-sans antialiased`}
+      className={`${inter.variable} scrollbar-thin scrollbar-thumb-gray-300 font-sans antialiased`}
     >
       <body suppressHydrationWarning>
         <ThemeProvider>

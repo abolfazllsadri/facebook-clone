@@ -17,7 +17,11 @@ export default function MainScroll({
   }, [pathname]);
 
   return (
-    <main ref={ref} className="scroll min-w-0 flex-1 md:overflow-y-auto">
+    <main
+      id="main"
+      ref={ref}
+      className="scroll min-w-0 flex-1 md:overflow-y-auto"
+    >
       {children}
     </main>
   );

@@ -6,9 +6,7 @@ import MobileNav from "@/components/layout/MobileNav";
 import MainScroll from "@/components/layout/MainScroll";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function MainLayout({ children }: LayoutProps<"/">) {
   const user = await requirePageUser();

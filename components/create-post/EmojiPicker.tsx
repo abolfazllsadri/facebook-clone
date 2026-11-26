@@ -25,7 +25,7 @@ export default function EmojiPicker({ onEmojiSelect }: EmojiPickerProps) {
           type="button"
           className="cursor-pointer rounded-full transition active:scale-[0.97]"
         >
-          <EmojiIcon className="h-7.5 w-7.5 text-gray-400 hover:text-gray-500/90" />
+          <EmojiIcon className="h-7.5 w-7.5 text-gray-500 hover:text-gray-500/90" />
         </PopoverButton>
       </Tooltip>
 

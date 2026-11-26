@@ -14,7 +14,7 @@ export default async function PeopleSidebar() {
   return (
     <aside className="scroll hidden w-72 shrink-0 overflow-y-auto py-4 pr-4 xl:block">
       <div className="mb-1 flex items-center justify-between px-2">
-        <h4 className="text-lg font-semibold text-gray-600">People</h4>
+        <h4 className="text-lg font-semibold text-gray-500">People</h4>
 
         <Link
           href="/people"
