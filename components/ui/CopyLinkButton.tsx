@@ -28,10 +28,11 @@ export default function CopyLinkButton({
     <button
       type="button"
       onClick={handleCopy}
+      data-ring-inset
       className={`btn-secondary gap-2 ${className}`}
     >
       <LinkIcon className="size-5 shrink-0" />
-      {label}
+      <span>{label}</span>
     </button>
   );
 }

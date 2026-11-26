@@ -35,6 +35,7 @@ export default function SaveButton({ postId, saved }: SaveButtonProps) {
       type="button"
       disabled={isSaving}
       onClick={handleSave}
+      data-ring-inset
       aria-pressed={optimisticSaved}
       aria-label={optimisticSaved ? "Remove from saved" : "Save post"}
       className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium transition-colors not-disabled:hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60 ${
