@@ -42,7 +42,7 @@ export default function RecentSearches({
               onClick={() => onPick(item)}
               className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-gray-100"
             >
-              <ClockIcon className="size-5 shrink-0 text-gray-400" />
+              <ClockIcon className="size-5 shrink-0 text-gray-500" />
 
               <span dir="auto" className="truncate text-gray-900">
                 {item}
@@ -53,7 +53,7 @@ export default function RecentSearches({
               type="button"
               onClick={() => onRemove(item)}
               aria-label={`Remove ${item} from recent searches`}
-              className="rounded-full p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
+              className="rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
             >
               <XMarkIcon className="size-4" />
             </button>

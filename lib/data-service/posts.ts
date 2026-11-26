@@ -20,6 +20,7 @@ import type { Post, PostRecord, SearchPost } from "@/lib/types";
 const base = { databaseId: DATABASE_ID, tableId: POSTS_TABLE_ID };
 const POSTS_LIMIT = 25;
 const SEARCH_LIMIT = 10;
+const FULLTEXT_MIN_LENGTH = 3;
 
 export async function postExists(postId: string) {
   await requireUser();
@@ -178,7 +179,12 @@ export async function searchPosts(query: string): Promise<SearchPost[]> {
 
   const { rows } = await tablesDB.listRows({
     ...base,
-    queries: [Query.search("content", text), Query.limit(SEARCH_LIMIT)],
+    queries: [
+      text.length >= FULLTEXT_MIN_LENGTH
+        ? Query.search("content", text)
+        : Query.contains("content", text),
+      Query.limit(SEARCH_LIMIT),
+    ],
   });
 
   const authors = await getAuthors(rows.map((post) => post.userId));

@@ -9,6 +9,7 @@ import { MIN_SEARCH_LENGTH } from "@/lib/validation";
 import Logo from "@/components/ui/Logo";
 import SearchInput from "@/components/search/SearchInput";
 import SearchResults from "@/components/search/SearchResults";
+import RecentSearches from "@/components/search/RecentSearches";
 import { useRecentSearches } from "@/components/search/useRecentSearches";
 import type { SearchPost } from "@/lib/types";
 
@@ -135,17 +136,34 @@ export default function SearchBox({ userId }: { userId: string }) {
             />
           </div>
 
-          <SearchResults
-            query={queryValue}
-            results={current?.posts ?? []}
-            isLoading={isLoading}
-            failed={current?.failed ?? false}
-            onClose={closeSearch}
-            recent={recent.items}
-            onPickRecent={setQuery}
-            onRemoveRecent={recent.remove}
-            onClearRecent={recent.clear}
-          />
+          {isSearchOpen && (
+            <div className="...your dropdown classes">
+              {query.trim() === "" && (
+                <RecentSearches
+                  items={recent.items}
+                  onPick={setQuery}
+                  onRemove={recent.remove}
+                  onClear={recent.clear}
+                />
+              )}
+
+              {query.trim() !== "" && !canSearch && (
+                <p className="px-3 py-6 text-center text-sm text-gray-500">
+                  Type at least {MIN_SEARCH_LENGTH} characters
+                </p>
+              )}
+
+              {canSearch && (
+                <SearchResults
+                  query={query}
+                  results={current?.posts ?? []}
+                  isLoading={isLoading}
+                  failed={current?.failed ?? false}
+                  onClose={closeSearch}
+                />
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>
