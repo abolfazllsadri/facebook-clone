@@ -24,16 +24,16 @@ export default function CreatePostForm({ user, onClose }: CreatePostFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const preview = useMemo(
+  const previewUrl = useMemo(
     () => (imageFile ? URL.createObjectURL(imageFile) : null),
     [imageFile],
   );
 
   useEffect(() => {
     return () => {
-      if (preview) URL.revokeObjectURL(preview);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
-  }, [preview]);
+  }, [previewUrl]);
 
   const username = user?.name?.split(" ")[0];
 
@@ -99,27 +99,26 @@ export default function CreatePostForm({ user, onClose }: CreatePostFormProps) {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder={`What's on your mind, ${username}?`}
-            className="my-2 mt-3 inline-block w-full resize-none scrollbar-thin overflow-x-hidden bg-transparent text-2xl placeholder:text-[22px] focus:outline-none"
+            className="my-2 mt-3 inline-block field-sizing-content max-h-48 min-h-28 w-full resize-none overflow-x-hidden bg-transparent text-2xl placeholder:text-[22px] focus:outline-none"
           />
 
-          {preview && (
-            <div className="relative mt-3 flex justify-center">
-              <Image
-                src={preview}
-                width={470}
-                height={300}
-                alt="Selected image"
-                unoptimized
-                className="max-h-80 w-auto rounded-lg object-contain"
+          {previewUrl && (
+            <div className="relative mt-3 overflow-hidden rounded-xl bg-gray-100">
+              {/* Plain img: a blob URL cannot go through the optimizer */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={previewUrl}
+                alt="Selected photo preview"
+                className="mx-auto max-h-72 w-auto object-contain"
               />
 
               <button
                 type="button"
-                aria-label="Remove image"
+                aria-label="Remove photo"
                 onClick={() => setImageFile(null)}
-                className="bg-surface absolute top-3 right-3 z-10 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-gray-600 shadow-md transition hover:bg-gray-100"
+                className="bg-surface/90 hover:bg-surface absolute top-2 right-2 z-10 cursor-pointer rounded-full p-1.5 shadow transition-colors"
               >
-                <CloseIcon className="h-4.5 w-4.5 stroke-2" />
+                <CloseIcon className="size-4" />
               </button>
             </div>
           )}
