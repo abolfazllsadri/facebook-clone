@@ -7,12 +7,14 @@ import { XMarkIcon } from "@heroicons/react/24/outline";
 type ImageLightboxProps = {
   src: string;
   alt: string;
+  className?: string;
   children: React.ReactNode; // the small image shown in the post
 };
 
 export default function ImageLightbox({
   src,
   alt,
+  className,
   children,
 }: ImageLightboxProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -23,7 +25,7 @@ export default function ImageLightbox({
         type="button"
         aria-label="View photo"
         onClick={() => setIsOpen(true)}
-        className="block w-full cursor-zoom-in"
+        className={`cursor-zoom-in ${className}`}
       >
         {children}
       </button>

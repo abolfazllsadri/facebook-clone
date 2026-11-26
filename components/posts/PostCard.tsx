@@ -1,8 +1,7 @@
-import Image from "next/image";
 import PostActions from "@/components/posts/PostActions";
 import PostHeader from "@/components/posts/PostHeader";
 import PostMenu from "@/components/posts/PostMenu";
-import ImageLightbox from "@/components/posts/ImageLightbox";
+import PostImage from "@/components/posts/PostImage";
 import type { Post, User } from "@/lib/types";
 
 type PostCardProps = {
@@ -39,27 +38,7 @@ export default function PostCard({ post, currentUser }: PostCardProps) {
         </div>
       )}
 
-      {imageId && (
-        <ImageLightbox src={`/api/images/${imageId}`} alt="Post photo">
-          <div className="relative flex aspect-4/3 max-h-125 w-full items-center justify-center overflow-hidden bg-gray-100">
-            {/* Blurred background */}
-            <div
-              aria-hidden
-              style={{ backgroundImage: `url(/api/images/${imageId})` }}
-              className="absolute inset-0 scale-120 bg-cover bg-center opacity-60 blur-2xl"
-            />
-
-            {/* Main image */}
-            <Image
-              fill
-              alt="Post image"
-              src={`/api/images/${imageId}`}
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 680px"
-              className="z-10 object-contain"
-            />
-          </div>
-        </ImageLightbox>
-      )}
+      {imageId && <PostImage imageId={imageId} />}
 
       <PostActions post={post} currentUser={currentUser} />
     </article>
