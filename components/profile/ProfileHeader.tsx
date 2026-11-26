@@ -7,6 +7,7 @@ import ProfileStats from "@/components/profile/ProfileStats";
 import CopyLinkButton from "@/components/ui/CopyLinkButton";
 import EditBioButton from "@/components/profile/EditBioButton";
 import type { Author } from "@/lib/types";
+import LogoutButton from "@/components/auth/LogoutButton";
 
 type ProfileHeaderProps = {
   author: Author;
@@ -71,15 +72,7 @@ export default function ProfileHeader({
 
           {isOwnProfile && <EditBioButton initialBio={bio ?? ""} />}
 
-          <form action={logout} className="flex-1 @xl:flex-none">
-            <button
-              type="submit"
-              className="btn-secondary inline-flex w-full items-center gap-2 bg-red-100 whitespace-nowrap text-red-500 transition-colors hover:bg-red-200/70"
-            >
-              <LogoutIcon className="size-5 shrink-0" />
-              <span>Log out</span>
-            </button>
-          </form>
+          {isOwnProfile && <LogoutButton action={logout} />}
         </div>
 
         {stats && (

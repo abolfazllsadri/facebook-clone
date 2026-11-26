@@ -1,6 +1,7 @@
 import Image from "next/image";
 import defaultUser from "@/public/default-user.png";
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import { sizedAvatar } from "@/lib/utils";
 
 type AvatarProps = {
   user?: { name?: string | null; image?: string | null } | null;
@@ -16,6 +17,8 @@ const sizes = {
   lg: { avatarClass: "h-14 w-14", iconClass: "h-5 w-5", sizes: "56px" },
   xl: { avatarClass: "h-28 w-28", iconClass: "h-6 w-6", sizes: "112px" },
 } as const;
+
+const SOURCE_SIZE = { sm: 96, md: 96, lg: 192, xl: 320 } as const;
 
 export default function Avatar({
   user,
@@ -34,7 +37,7 @@ export default function Avatar({
       <div className="absolute inset-0 overflow-hidden rounded-full">
         <Image
           fill
-          src={user?.image || defaultUser}
+          src={sizedAvatar(user?.image ?? "", SOURCE_SIZE[size]) || defaultUser}
           sizes={config.sizes}
           alt={`User ${user?.name ?? "logo"}`}
           className="object-cover transition duration-500 motion-safe:group-hover/avatar:scale-110"
