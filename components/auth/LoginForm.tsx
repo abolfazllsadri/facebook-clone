@@ -5,7 +5,7 @@ export default function LoginForm() {
   return (
     <form
       action={signInWithGoogle}
-      className="flex items-center justify-center"
+      className="flex w-full items-center justify-center"
     >
       <GoogleButton />
     </form>

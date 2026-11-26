@@ -10,27 +10,28 @@ import {
   TrashIcon,
   PencilIcon,
 } from "@heroicons/react/24/outline";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 type PostMenuProps = { postId: string; hasImage: boolean; content: string };
 
 export default function PostMenu({ postId, hasImage, content }: PostMenuProps) {
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function handleDelete() {
     startTransition(async () => {
-      try {
-        const result = await deletePost(postId);
+      const result = await deletePost(postId).catch(() => null);
 
-        if (result.success === false) {
-          toast.error(result.error);
-          return;
-        }
-
-        toast.success("Post deleted successfully!");
-      } catch {
-        toast.error("Couldn't delete the post. Please try again.");
+      if (!result?.success) {
+        toast.error(
+          result?.error ?? "Couldn't delete the post. Please try again.",
+        );
+        setIsDeleteOpen(false);
+        return;
       }
+
+      toast.success("Post deleted successfully!");
     });
   }
 
@@ -48,9 +49,9 @@ export default function PostMenu({ postId, hasImage, content }: PostMenuProps) {
       <Menu as="div" className="relative inline-block text-left">
         <MenuButton
           aria-label="Post options"
-          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:outline-none disabled:opacity-50"
+          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-500 focus:outline-none disabled:opacity-50"
         >
-          <DotsIcon className="h-6.5 w-6.5 stroke-2 text-gray-600" />
+          <DotsIcon className="h-6.5 w-6.5 stroke-2 text-gray-500" />
         </MenuButton>
 
         <MenuItems
@@ -65,7 +66,7 @@ export default function PostMenu({ postId, hasImage, content }: PostMenuProps) {
                 className={`flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-sm font-medium text-gray-900 transition-colors ${focus ? "bg-blue-50" : ""}`}
               >
                 <PencilIcon className="size-4" />
-                <span> Edit</span>
+                <span>Edit</span>
               </button>
             )}
           </MenuItem>
@@ -74,7 +75,7 @@ export default function PostMenu({ postId, hasImage, content }: PostMenuProps) {
             {({ focus }) => (
               <button
                 disabled={isPending}
-                onClick={handleDelete}
+                onClick={() => setIsDeleteOpen(true)}
                 className={`flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-sm font-medium text-red-600 transition-colors disabled:cursor-not-allowed disabled:opacity-70 data-focus:bg-red-50 ${focus ? "not-disabled:bg-red-50" : ""}`}
               >
                 <TrashIcon className="size-4" />
@@ -84,6 +85,18 @@ export default function PostMenu({ postId, hasImage, content }: PostMenuProps) {
           </MenuItem>
         </MenuItems>
       </Menu>
+
+      <ConfirmDialog
+        open={isDeleteOpen}
+        onClose={() => setIsDeleteOpen(false)}
+        title="Delete this post?"
+        description="This also removes its photo, likes and comments. You can't undo it."
+        confirmLabel="Delete"
+        icon={<TrashIcon className="size-6" />}
+        destructive
+        pending={isPending}
+        onConfirm={handleDelete}
+      />
     </>
   );
 }
