@@ -5,6 +5,7 @@ import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { toast } from "sonner";
 import { updateBio } from "@/actions/profile";
 import { MAX_BIO_LENGTH, normalizeBio, validateBio } from "@/lib/validation";
+import { focusAtEnd } from "@/lib/utils";
 
 type EditBioModalProps = {
   initialBio: string;
@@ -63,9 +64,9 @@ export default function EditBioModal({
               setBio(event.target.value);
               setError(null);
             }}
-            dir="auto"
             rows={3}
-            autoFocus
+            dir="auto"
+            ref={focusAtEnd}
             disabled={isPending}
             className="w-full resize-none rounded-lg border border-gray-200 bg-transparent p-3 text-gray-900"
           />

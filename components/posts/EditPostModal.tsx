@@ -5,6 +5,7 @@ import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { toast } from "sonner";
 import { updatePost } from "@/actions/post";
 import { MAX_CONTENT_LENGTH, validateEditedContent } from "@/lib/validation";
+import { focusAtEnd } from "@/lib/utils";
 
 type EditPostModalProps = {
   postId: string;
@@ -64,11 +65,11 @@ export default function EditPostModal({
               setContent(event.target.value);
               setError(null);
             }}
-            dir="auto"
             rows={5}
-            maxLength={MAX_CONTENT_LENGTH}
-            autoFocus
+            dir="auto"
             disabled={isPending}
+            ref={focusAtEnd}
+            maxLength={MAX_CONTENT_LENGTH}
             className="w-full resize-none rounded-lg border border-gray-200 bg-transparent p-3 text-gray-900"
           />
 
