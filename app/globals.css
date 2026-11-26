@@ -3,9 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans:
-    var(--font-vazirmatn), var(--font-inter), ui-sans-serif, system-ui,
-    sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme {
@@ -81,7 +79,7 @@
   }
 
   .btn-secondary {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-gray-200 px-5 py-2 text-base font-semibold text-gray-900 transition not-disabled:hover:bg-gray-300 not-disabled:active:scale-[0.98];
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-gray-200 px-5 py-2 text-base font-semibold text-gray-900 transition not-disabled:hover:bg-gray-300 not-disabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
   }
 }
 
@@ -127,7 +125,14 @@ html {
   animation: focus-ring-in 0.2s ease-out;
 }
 
-[data-ring-inset]:focus-visible {
+:is(
+    a,
+    button,
+    input,
+    textarea,
+    select,
+    summary
+  )[data-ring-inset]:focus-visible {
   outline-offset: -2px;
 }
 
