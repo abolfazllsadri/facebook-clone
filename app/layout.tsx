@@ -1,5 +1,6 @@
 import type { Viewport, Metadata } from "next";
-import { Inter, Vazirmatn } from "next/font/google";
+import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import ThemeProvider from "@/components/providers/ThemeProvider";
 import ThemedToaster from "@/components/providers/ThemedToaster";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -8,7 +9,25 @@ import "@/app/globals.css";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+});
+
+const vazirmatn = localFont({
+  src: "./fonts/Vazirmatn-Variable.woff2",
+  variable: "--font-vazirmatn",
+  weight: "100 900",
   display: "swap",
+  preload: false,
+  // Persian/Arabic characters only, so Latin text always goes to Inter
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF",
+    },
+  ],
+  // A manual fallback replaces Next's automatic Arial copy ("Vazirmatn Fallback")
+  adjustFontFallback: false,
+  fallback: ["Vazirmatn-None"],
 });
 
 // Browser UI color (address bar) follows the OS theme
@@ -37,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} scrollbar-thin scrollbar-thumb-gray-300 font-sans antialiased`}
+      className={`${inter.variable} ${vazirmatn.variable} scrollbar-thin scrollbar-thumb-gray-300 font-sans antialiased`}
     >
       <body suppressHydrationWarning>
         <ThemeProvider>
