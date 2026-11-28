@@ -1,15 +1,24 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { searchPosts } from "@/lib/data-service/posts";
 import { UnauthorizedError } from "@/lib/errors";
+import { MIN_SEARCH_LENGTH } from "@/lib/validation";
 
 export async function GET(request: NextRequest) {
-  try {
-    const query = request.nextUrl.searchParams.get("q") ?? "";
+  const query = request.nextUrl.searchParams.get("q") ?? "";
 
-    return NextResponse.json({ posts: await searchPosts(query) });
+  if (query.length < MIN_SEARCH_LENGTH)
+    return NextResponse.json(
+      { message: "Invalid search query" },
+      { status: 400 },
+    );
+
+  try {
+    const posts = await searchPosts(query);
+
+    return NextResponse.json({ posts });
   } catch (error) {
     if (error instanceof UnauthorizedError)
-      return NextResponse.json({ posts: [] }, { status: 401 });
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
 
     console.error("Search error:", error);
 

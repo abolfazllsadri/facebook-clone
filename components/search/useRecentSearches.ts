@@ -1,90 +1,144 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
-const MAX_RECENT = 5;
+const STORAGE_KEY = "recent-searches";
+const MAX_RECENT = 6;
 const CHANGE_EVENT = "recent-searches-change";
+const EMPTY = "[]";
 
-// localStorage can be blocked (private mode, disabled storage), so never let it throw
-function readRaw(key: string) {
+type ChangeDetail = { key: string };
+
+// Read data from localStorage
+function readRaw(key: string): string {
   try {
-    return localStorage.getItem(key) ?? "";
+    return localStorage.getItem(key) ?? EMPTY;
   } catch {
-    return "";
+    return EMPTY;
   }
 }
 
+// Convert JSON string to a valid string array
 function parse(raw: string): string[] {
   try {
     const value: unknown = JSON.parse(raw);
 
     if (!Array.isArray(value)) return [];
 
+    const seen = new Set<string>();
+
     return value
-      .filter((item): item is string => typeof item === "string")
+      .filter((item): item is string => {
+        if (typeof item !== "string") return false;
+
+        const normalized = item.toLowerCase();
+
+        if (seen.has(normalized)) return false;
+
+        seen.add(normalized);
+        return true;
+      })
       .slice(0, MAX_RECENT);
   } catch {
     return [];
   }
 }
 
-function write(key: string, list: string[]) {
+// Save data and notify subscribers in the current tab
+function write(key: string, items: string[]) {
   try {
-    localStorage.setItem(key, JSON.stringify(list));
-    // The "storage" event only fires in other tabs, so tell this tab ourselves
-    window.dispatchEvent(new Event(CHANGE_EVENT));
+    localStorage.setItem(key, JSON.stringify(items));
   } catch {
-    // Storage is full or blocked: recent searches are optional, so ignore
+    return;
   }
+
+  window.dispatchEvent(
+    new CustomEvent<ChangeDetail>(CHANGE_EVENT, { detail: { key } }),
+  );
 }
 
-function subscribe(callback: () => void) {
-  window.addEventListener(CHANGE_EVENT, callback);
-  window.addEventListener("storage", callback);
+// Subscribe to changes in the current tab and other tabs
+function subscribe(key: string, callback: () => void) {
+  const handleLocalChange = (event: Event) => {
+    const changedKey = (event as CustomEvent<ChangeDetail>).detail?.key;
+
+    if (changedKey === key) callback();
+  };
+
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === key || event.key === null) callback();
+  };
+
+  window.addEventListener(CHANGE_EVENT, handleLocalChange);
+  window.addEventListener("storage", handleStorage);
 
   return () => {
-    window.removeEventListener(CHANGE_EVENT, callback);
-    window.removeEventListener("storage", callback);
+    window.removeEventListener(CHANGE_EVENT, handleLocalChange);
+    window.removeEventListener("storage", handleStorage);
   };
 }
 
-// Recent searches of one user, kept in this browser only
-export function useRecentSearches(userId: string) {
-  const key = `recent-searches:${userId}`;
+// Server snapshot for SSR and hydration
+const getServerSnapshot = () => EMPTY;
 
-  // Server and first render see "" (empty list), then the real value arrives
+/** Recent searches of one user, kept in this browser only */
+export function useRecentSearches(userId: string | null | undefined) {
+  const key = userId ? `${STORAGE_KEY}:${userId}` : null;
+
+  // Keep the subscription function stable
+  const subscribeToKey = (callback: () => void) => {
+    if (!key) return () => {};
+    return subscribe(key, callback);
+  };
+
+  // Read the latest snapshot
+  const getSnapshot = () => (key ? readRaw(key) : EMPTY);
+
   const raw = useSyncExternalStore(
-    subscribe,
-    () => readRaw(key),
-    () => "",
+    subscribeToKey,
+    getSnapshot,
+    getServerSnapshot,
   );
 
-  const items = useMemo(() => parse(raw), [raw]);
+  const items = parse(raw);
 
-  // Handlers read the latest stored list, so they are never stale
-  function add(query: string) {
+  /** Add a new search to history */
+  const add = (query: string) => {
+    if (!key) return;
+
     const text = query.trim();
-
     if (!text) return;
 
-    const current = parse(readRaw(key));
-    const rest = current.filter(
+    const curItems = parse(readRaw(key));
+    const filterItems = curItems.filter(
       (item) => item.toLowerCase() !== text.toLowerCase(),
     );
 
-    write(key, [text, ...rest].slice(0, MAX_RECENT));
-  }
+    const next = [text, ...filterItems].slice(0, MAX_RECENT);
 
-  function remove(query: string) {
-    write(
-      key,
-      parse(readRaw(key)).filter((item) => item !== query),
+    write(key, next);
+  };
+
+  /** Remove a search from history */
+  const remove = (query: string) => {
+    if (!key) return;
+
+    const text = query.trim().toLowerCase();
+    if (!text) return;
+
+    const curItems = parse(readRaw(key));
+    const filterItems = curItems.filter(
+      (item) => item.toLowerCase() !== text.toLowerCase(),
     );
-  }
 
-  function clear() {
+    write(key, filterItems);
+  };
+
+  /** Clear all search history */
+  const clear = () => {
+    if (!key) return;
     write(key, []);
-  }
+  };
 
   return { items, add, remove, clear };
 }

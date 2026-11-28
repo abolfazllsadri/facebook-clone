@@ -16,7 +16,7 @@ export default function PostCard({ post, currentUser }: PostCardProps) {
   return (
     <article
       id={`post-${id}`}
-      className="shadow-box bg-surface motion-safe:animate-fade-up relative w-full max-w-full overflow-hidden rounded-xl"
+      className="shadow-box bg-surface motion-safe:animate-fade-up relative w-full max-w-full rounded-xl"
     >
       {/* Only the owner sees the options menu */}
       {isOwner && (

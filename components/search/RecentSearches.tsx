@@ -1,4 +1,6 @@
-import { ClockIcon, XMarkIcon } from "@heroicons/react/24/outline";
+"use client";
+
+import { XMarkIcon as CloseIcon } from "@heroicons/react/24/outline";
 
 type RecentSearchesProps = {
   items: string[];
@@ -21,14 +23,14 @@ export default function RecentSearches({
     );
 
   return (
-    <div className="py-1">
-      <div className="flex items-center justify-between px-3 py-1">
-        <h3 className="text-sm font-semibold text-gray-900">Recent</h3>
+    <div>
+      <div className="flex items-center justify-between px-2 pt-1 pb-2">
+        <h2 className="text-sm font-semibold">Recent searches</h2>
 
         <button
           type="button"
           onClick={onClear}
-          className="text-sm text-blue-600 hover:underline"
+          className="cursor-pointer rounded px-1 text-sm text-blue-700 hover:underline dark:text-blue-400"
         >
           Clear all
         </button>
@@ -36,26 +38,25 @@ export default function RecentSearches({
 
       <ul>
         {items.map((item) => (
-          <li key={item} className="flex items-center gap-1 px-1">
+          <li
+            key={item}
+            className="flex items-center rounded-lg hover:bg-gray-100"
+          >
             <button
               type="button"
               onClick={() => onPick(item)}
-              className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-gray-100"
+              className="min-w-0 flex-1 cursor-pointer truncate px-2 py-2.5 text-left text-sm"
             >
-              <ClockIcon className="size-5 shrink-0 text-gray-500" />
-
-              <span dir="auto" className="truncate text-gray-900">
-                {item}
-              </span>
+              {item}
             </button>
 
             <button
               type="button"
               onClick={() => onRemove(item)}
               aria-label={`Remove ${item} from recent searches`}
-              className="rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
+              className="mr-1 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-500 hover:bg-gray-200"
             >
-              <XMarkIcon className="size-4" />
+              <CloseIcon className="size-4 stroke-current stroke-[2.5]" />
             </button>
           </li>
         ))}

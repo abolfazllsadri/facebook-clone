@@ -4,7 +4,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { UnauthorizedError } from "@/lib/errors";
 
-/** One session lookup per request */
+/** Memoizes session lookup during React Server Component rendering */
 export const getSession = cache(async () => auth());
 
 /** For data-service functions: throws when nobody is signed in */

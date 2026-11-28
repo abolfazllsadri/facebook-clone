@@ -73,7 +73,7 @@ export default function ConfirmDialog({
               type="button"
               onClick={onClose}
               disabled={pending}
-              className="btn-secondary cursor-pointer disabled:cursor-not-allowed disabled:opacity-80 sm:min-w-28"
+              className="btn-secondary disabled:cursor-not-allowed disabled:opacity-80 sm:min-w-28"
             >
               Cancel
             </button>
@@ -86,7 +86,7 @@ export default function ConfirmDialog({
                 destructive
                   ? "rounded-lg bg-red-600 px-4 py-2 font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
                   : "btn-primary"
-              } cursor-pointer sm:min-w-28`}
+              } sm:min-w-28`}
             >
               {pending ? "Please wait..." : confirmLabel}
             </button>
