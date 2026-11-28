@@ -1,53 +1,62 @@
 # Facebook Clone
 
-A social app built with Next.js: share posts and photos, like, comment, save posts and browse profiles. Built to practice a real full-stack structure, not only the UI.
-
-**Live demo:** https://facebook-clone-as.vercel.app
-
 ![Feed](docs/screenshots/feed.png)
 
 | Profile                                  | Dark mode                          | Mobile                                 |
 | ---------------------------------------- | ---------------------------------- | -------------------------------------- |
 | ![Profile](docs/screenshots/profile.png) | ![Dark](docs/screenshots/dark.png) | ![Mobile](docs/screenshots/mobile.png) |
 
+A Facebook-inspired social app built with **Next.js 16**, **React 19** and **Appwrite**. It focuses on a clean architecture, real data, and a polished, fully responsive UI with light and dark themes.
+
+**Live demo:** https://facebook-clone-as.vercel.app
+
 ## Features
 
-- Sign in with Google
-- Create, edit and delete posts, with an optional photo (type and size checked on the server)
-- Like and comment, with instant (optimistic) updates
-- Save posts and see them on the Saved page
-- Profiles with post count and last activity, plus a People page
-- Search posts (full-text)
-- Image lightbox, copy-link buttons and relative times
-- Light and dark theme, fully responsive, soft animations that respect `prefers-reduced-motion`
-- Friendly error and 404 pages, toasts for every failure
-- Persian and English text work together (`dir="auto"`, Vazirmatn font)
-- Editable profile bio (one short line)
-- Recent searches (stored in your browser)
+- **Google sign-in** with a stable user identity (the provider account id)
+- **Posts**: create with text, emoji and image, edit, and delete (with a confirm dialog)
+- **Likes and comments** with optimistic updates
+- **Saved posts** page, with save/unsave on every post
+- **Image lightbox** for post images
+- **Search** posts by text, with debounced requests, highlighted matches and recent searches
+- **Profiles** with a cover, avatar, stats and an editable bio
+- **People** page
+- **Dark and light themes**, including a toggle on the login page
+- **Responsive layout** from phones to wide desktops, with soft animations that respect `prefers-reduced-motion`
+- **Loading skeletons** that match each page, and a custom error page
+- **SEO**: metadata, Open Graph image, `robots.txt` and `sitemap.xml`
+- **Accessible UI**: visible focus rings, keyboard-friendly menus and dialogs, and checked color contrast
 
 ## Tech stack
 
-Next.js 16 (App Router, Server Components, Server Actions) · React 19 with React Compiler · TypeScript (strict) · Tailwind CSS v4 · Auth.js v5 (Google) · Appwrite (database and storage) · Headless UI · Sonner
+| Area                 | Tools                                                        |
+| -------------------- | ------------------------------------------------------------ |
+| Framework            | Next.js 16 (App Router, Turbopack), React 19, React Compiler |
+| Language             | TypeScript                                                   |
+| Styling              | Tailwind CSS v4, Headless UI, Heroicons                      |
+| Auth                 | Auth.js (next-auth v5) with Google                           |
+| Database and storage | Appwrite (TablesDB and Storage)                              |
+| Fonts                | Inter (Google) and Vazirmatn (self-hosted) via `next/font`   |
 
-## How it is organized
+## Architecture
+
+The project keeps UI, mutations and data access in separate layers.
 
 ```
-app/            Routes: (auth) login, (main) feed, profile, people, saved, api
-actions/        Thin Server Actions: validate ids, call the service, revalidate
-components/     UI by feature: ui, layout, posts, comments, create-post, search, profile, people
-lib/data-service/   All database reads and writes (server only)
-lib/appwrite/   Client, config, error helpers
-lib/errors.ts   Domain errors that are safe to show to users
-lib/session.ts  getSession, requireUser (throws), requirePageUser (redirects)
+app/
+├── (auth)/login/        # Public login page
+├── (main)/              # Private pages: feed, profile, saved, people
+├── api/
+│   ├── search/          # GET: search posts (read from the client)
+│   └── images/[id]/     # GET: stream private images from storage
+actions/                 # Server Actions: thin wrappers for mutations
+components/              # UI grouped by feature (posts, profile, search, ...)
+lib/
+├── appwrite/            # Client, config, error mapping, id helpers
+├── data-service/        # All database logic (posts, likes, comments, saves, users, ...)
+├── errors.ts            # Domain errors (AppError and friends)
+├── session.ts           # Cached session and auth guards
+└── validation.ts        # Shared input validation
 ```
-
-Rules the code follows:
-
-- Every data-service function checks the user itself, so a page can never skip authorization.
-- The data layer throws domain errors; actions turn them into `{ success, error }`.
-- Ownership is checked on the server (only the author can edit or delete).
-- Likes and saves use a deterministic row id, so duplicates are impossible.
-- Deleting a post also deletes its image, likes, comments and saves.
 
 ## Getting started
 
@@ -61,27 +70,51 @@ npm run dev
 
 ### Appwrite setup
 
-Create one database, one storage bucket and these tables (all ids are at most 36 characters). Use an API key with database and storage scopes.
+Create a project, a database and a storage bucket, then create these tables:
 
-| Table      | Columns                        | Indexes                              |
-| ---------- | ------------------------------ | ------------------------------------ |
-| `users`    | `name`, `image`                | –                                    |
-| `posts`    | `userId`, `content`, `imageId` | `userId` (key), `content` (fulltext) |
-| `likes`    | `postId`, `userId`             | `postId` (key)                       |
-| `comments` | `postId`, `userId`, `content`  | `postId` (key)                       |
-| `saves`    | `postId`, `userId`             | `postId` (key), `userId` (key)       |
+| Table      | Purpose                                |
+| ---------- | -------------------------------------- |
+| `posts`    | Post text, image id and author         |
+| `users`    | Synced profile data (name, image, bio) |
+| `likes`    | One row per user and post              |
+| `comments` | Post comments                          |
+| `saves`    | One row per user and saved post        |
+
+Add a **full-text index on `posts.content`**. Search uses it for queries of 3 or more characters. Shorter queries use a substring match.
 
 ### Google sign-in
 
 Create OAuth credentials in Google Cloud and add this redirect URI:
-`http://localhost:3000/api/auth/callback/google` (and the same path on your production domain).
-Preview deployments have changing URLs, so sign-in does not work there; test locally or on production.
+
+```
+http://localhost:3000/api/auth/callback/google
+```
+
+For production, add the same path on your own domain.
 
 ## Scripts
 
-```bash
-npm run dev     # development server
-npm run build   # production build
-npm run lint    # lint
-npx tsc --noEmit  # type check
-```
+| Command         | Description                  |
+| --------------- | ---------------------------- |
+| `npm run dev`   | Start the development server |
+| `npm run build` | Create a production build    |
+| `npm run start` | Run the production build     |
+| `npm run lint`  | Lint the project             |
+
+## Deploying to Vercel
+
+1. Import the repository and add every variable from `.env.example` in the project settings.
+2. Set `AUTH_URL` and `NEXT_PUBLIC_SITE_URL` to the production domain.
+3. Add the production redirect URI in Google Cloud.
+4. Make sure the Appwrite tables and indexes above exist in the production project.
+
+## Roadmap
+
+- Image resizing on upload
+- Notifications
+- Friend requests and a real following graph
+
+## Author
+
+**Abolfazl Sadri**, frontend developer.
+LinkedIn: https://www.linkedin.com/in/abolfazl-sadri
