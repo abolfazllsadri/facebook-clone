@@ -1,116 +1,76 @@
 "use server";
 
-import { storage, tablesDB } from "@/lib/appwrite/server";
-import { InputFile } from "node-appwrite/file";
-import { ID } from "node-appwrite";
-import { auth } from "@/auth";
-import type { Post } from "@/lib/types";
 import { revalidatePath } from "next/cache";
+import { toActionError } from "@/lib/errors";
+import { isValidId } from "@/lib/validation";
+import * as commentService from "@/lib/data-service/comments";
+import * as likeService from "@/lib/data-service/likes";
+import * as postService from "@/lib/data-service/posts";
+import * as saveService from "@/lib/data-service/saves";
+import type { ActionResult, PostRecord } from "@/lib/types";
 
-export async function createPost(formData: FormData) {
-  const session = await auth();
+type CreatePostResult = ActionResult<{ post: PostRecord }>;
 
-  if (!session?.user?.id) throw new Error("Unauthorized");
-
-  const content = formData.get("content")?.toString().trim() ?? "";
-
-  const image = formData.get("image");
-
-  let imageId: string | null = null;
-
-  // Upload image if provided
-  if (image instanceof File && image.size > 0) {
-    const buffer = Buffer.from(await image.arrayBuffer());
-
-    const uploadedFile = await storage.createFile({
-      bucketId: process.env.APPWRITE_POST_IMAGES_BUCKET_ID!,
-      fileId: ID.unique(),
-      file: InputFile.fromBuffer(buffer, image.name),
-    });
-
-    imageId = uploadedFile.$id;
-  }
-
-  // Create post
-  const post = await tablesDB.createRow({
-    databaseId: process.env.APPWRITE_DATABASE_ID!,
-    tableId: process.env.APPWRITE_POSTS_TABLE_ID!,
-    rowId: ID.unique(),
-    data: {
-      userId: session.user.id,
-      content,
-      imageId,
-      $createdAt: new Date().toISOString(),
-    },
-  });
-
-  revalidatePath("/");
-
-  return {
-    success: true,
-    post: {
-      id: post.$id,
-      userId: post.userId,
-      content: post.content,
-      imageId: post.imageId,
-      createdAt: post.$createdAt,
-    } satisfies Post,
-  };
-}
-
-export async function deletePost(postId: string) {
-  const session = await auth();
-
-  if (!session?.user?.id) throw new Error("Unauthorized");
-
-  const post = await tablesDB.getRow({
-    databaseId: process.env.APPWRITE_DATABASE_ID!,
-    tableId: process.env.APPWRITE_POSTS_TABLE_ID!,
-    rowId: postId,
-  });
-
-  await tablesDB.deleteRow({
-    databaseId: process.env.APPWRITE_DATABASE_ID!,
-    tableId: process.env.APPWRITE_POSTS_TABLE_ID!,
-    rowId: postId,
-  });
-
-  if (post.imageId) {
-    await storage.deleteFile({
-      bucketId: process.env.APPWRITE_POST_IMAGES_BUCKET_ID!,
-      fileId: post.imageId,
-    });
-  }
-}
-
-export async function getPosts(): Promise<{
-  success: boolean;
-  error?: string;
-  posts: Post[];
-}> {
+export async function createPost(
+  formData: FormData,
+): Promise<CreatePostResult> {
   try {
-    const response = await tablesDB.listRows({
-      databaseId: process.env.APPWRITE_DATABASE_ID!,
-      tableId: process.env.APPWRITE_POSTS_TABLE_ID!,
+    const image = formData.get("image");
+
+    const post = await postService.createPost({
+      content: formData.get("content")?.toString() ?? "",
+      image: image instanceof File && image.size > 0 ? image : null,
     });
 
-    return {
-      success: true,
-      posts: response.rows.map((post) => ({
-        id: post.$id,
-        userId: post.userId,
-        content: post.content,
-        imageId: post.imageId,
-        createdAt: post.$createdAt,
-      })),
-    };
-  } catch (error) {
-    console.error(error);
+    revalidatePath("/", "layout");
 
-    return {
-      success: false,
-      posts: [],
-      error: "Failed to fetch posts",
-    };
+    return { success: true, post };
+  } catch (error) {
+    return toActionError(error, "Could not create the post. Please try again.");
+  }
+}
+
+export async function updatePost(
+  postId: string,
+  content: string,
+): Promise<ActionResult> {
+  if (!isValidId(postId)) return { success: false, error: "Invalid post." };
+
+  try {
+    await postService.updatePost(
+      postId,
+      typeof content === "string" ? content : "",
+    );
+
+    revalidatePath("/", "layout");
+
+    return { success: true };
+  } catch (error) {
+    return toActionError(error, "Couldn't save your changes.");
+  }
+}
+
+export async function deletePost(postId: string): Promise<ActionResult> {
+  if (!isValidId(postId)) return { success: false, error: "Invalid post." };
+
+  try {
+    await postService.deletePost(postId);
+
+    // The post is gone, so a failed cleanup must not turn this into an error
+    const cleanups = await Promise.allSettled([
+      likeService.deleteLikesOfPost(postId),
+      commentService.deleteCommentsOfPost(postId),
+      saveService.deleteSavesOfPost(postId),
+    ]);
+
+    for (const cleanup of cleanups)
+      if (cleanup.status === "rejected")
+        console.error("Post cleanup failed:", cleanup.reason);
+
+    revalidatePath("/", "layout");
+
+    return { success: true };
+  } catch (error) {
+    return toActionError(error, "Couldn't delete the post. Please try again.");
   }
 }

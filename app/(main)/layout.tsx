@@ -1,42 +1,27 @@
+import { requirePageUser } from "@/lib/session";
+import LeftSidebar from "@/components/layout/LeftSidebar";
+import Header from "@/components/layout/Header";
+import PeopleSidebar from "@/components/layout/PeopleSidebar";
+import MobileNav from "@/components/layout/MobileNav";
+import MainScroll from "@/components/layout/MainScroll";
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { auth } from "@/auth";
-import Sidebar from "@/components/sidebar/Sidebar";
-import Header from "@/components/header/Header";
-import RightSidebar from "@/components/RightSidebar";
-import MobileNav from "@/components/MobileNav";
 
-type MainLayoutProps = {
-  children: React.ReactNode;
-};
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-export const metadata: Metadata = {
-  title: {
-    template: "%s | Facebook Clone",
-    default: "Facebook Clone",
-  },
-  description: "This is a simple facebook clone website.",
-};
-
-export default async function MainLayout({ children }: MainLayoutProps) {
-  const session = await auth();
-
-  if (!session) redirect("/login");
+export default async function MainLayout({ children }: LayoutProps<"/">) {
+  const user = await requirePageUser();
 
   return (
-    <div className="flex h-dvh flex-col bg-gray-100">
+    <div className="min-h-dvh bg-gray-100 md:flex md:h-dvh md:flex-col md:overflow-hidden">
       <Header />
 
-      <div className="mx-auto flex min-h-0 w-full max-w-384 flex-1 gap-3 pt-14 lg:gap-4">
-        <Sidebar />
-
-        <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
-
-        <RightSidebar />
+      <div className="mx-auto flex w-full max-w-384 gap-3 pt-14 md:min-h-0 md:flex-1 lg:gap-4">
+        <LeftSidebar />
+        <MainScroll>{children}</MainScroll>
+        <PeopleSidebar />
       </div>
 
-      {/* Mobile-only bottom navigation */}
-      <MobileNav />
+      <MobileNav user={user} />
     </div>
   );
 }

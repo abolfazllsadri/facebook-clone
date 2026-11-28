@@ -1,48 +1,30 @@
-import Avatar from "@/components/Avatar";
-import Tooltip from "@/components/Tooltip";
-import type { User } from "@/lib/types";
-import { formatFullDate, formatPostTime } from "@/lib/utils";
-import { GlobeAltIcon as EarthIcon } from "@heroicons/react/24/outline";
-import Link from "next/link";
+import UserInfo from "@/components/ui/UserInfo";
+import RelativeTime from "@/components/ui/RelativeTime";
+import type { Author } from "@/lib/types";
 
 type PostHeaderProps = {
-  user: User;
+  user: Author | null;
   createdAt: string;
+  edited: boolean;
 };
 
-export default function PostHeader({ user, createdAt }: PostHeaderProps) {
+export default function PostHeader({
+  user,
+  createdAt,
+  edited,
+}: PostHeaderProps) {
   return (
-    <div className="flex items-center justify-between p-3">
-      <div className="flex items-center gap-2">
-        <Avatar user={user} />
-
-        <div className="flex flex-col gap-0.5 leading-none">
-          <h3 className="text-[15px] font-semibold text-gray-900">
-            <Link href="/profile" className="hover:underline">
-              {user?.name || ""}
-            </Link>
-          </h3>
-
-          <div className="flex items-center gap-1 text-xs font-medium text-gray-500">
-            <Tooltip content={formatFullDate(createdAt)}>
-              <span className="cursor-pointer font-semibold hover:underline">
-                {formatPostTime(createdAt)}
-              </span>
-            </Tooltip>
-
-            <span className="text-lg leading-none font-semibold">·</span>
-
-            <Tooltip content="Public">
-              <button
-                type="button"
-                className="cursor-pointer rounded-full p-0.5 hover:bg-gray-300"
-              >
-                <EarthIcon className="h-3.5 w-3.5 stroke-2" />
-              </button>
-            </Tooltip>
+    <div className="p-3 pr-12">
+      <UserInfo
+        linked
+        user={user}
+        subtitle={
+          <div className="flex flex-nowrap items-center gap-1 whitespace-nowrap">
+            <RelativeTime date={createdAt} />
+            {edited && <span> · Edited</span>}
           </div>
-        </div>
-      </div>
+        }
+      />
     </div>
   );
 }

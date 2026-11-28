@@ -1,29 +1,34 @@
-import { storage } from "@/lib/appwrite/server";
+import { getImage } from "@/lib/data-service/images";
+import { NotFoundError, UnauthorizedError } from "@/lib/errors";
 
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ imageId: string }> },
 ) {
+  const { imageId } = await params;
+
   try {
-    const { imageId } = await params;
+    const { data, mimeType } = await getImage(imageId);
 
-    if (!imageId) {
-      return new Response("Image ID is required", {
-        status: 400,
-      });
-    }
+    if (!mimeType.startsWith("image/"))
+      return new Response("Not an image", { status: 415 });
 
-    const file = await storage.getFileView({
-      bucketId: process.env.APPWRITE_POST_IMAGES_BUCKET_ID!,
-      fileId: imageId,
+    return new Response(data, {
+      headers: {
+        "Content-Type": mimeType,
+        "Cache-Control": "private, max-age=31536000, immutable",
+        "X-Content-Type-Options": "nosniff",
+      },
     });
-
-    return new Response(file);
   } catch (error) {
+    if (error instanceof UnauthorizedError)
+      return new Response("Unauthorized", { status: 401 });
+
+    if (error instanceof NotFoundError)
+      return new Response("Image not found", { status: 404 });
+
     console.error("Failed to get image:", error);
 
-    return new Response("Image not found", {
-      status: 404,
-    });
+    return new Response("Failed to load image", { status: 500 });
   }
 }

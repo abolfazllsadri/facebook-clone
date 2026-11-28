@@ -1,92 +1,127 @@
 "use client";
 
-import SpinnerMini from "@/components/SpinnerMini";
-import type { SearchPost } from "@/lib/types";
-import { formatPostTime } from "@/lib/utils";
-import { MagnifyingGlassIcon as SearchIcon } from "@heroicons/react/24/outline";
+import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { MagnifyingGlassIcon as SearchIcon } from "@heroicons/react/24/outline";
+import type { SearchPost } from "@/lib/types";
 
 type SearchResultsProps = {
   query: string;
-  isLoading: boolean;
-  onClose: () => void;
   results: SearchPost[];
+  isLoading: boolean;
+  failed: boolean;
+  onSelect: () => void;
 };
 
 export default function SearchResults({
   query,
   results,
   isLoading,
-  onClose,
+  failed,
+  onSelect,
 }: SearchResultsProps) {
-  const router = useRouter();
+  if (failed)
+    return (
+      <p role="alert" className="px-3 py-6 text-center text-sm text-red-700">
+        Something went wrong. Please try again.
+      </p>
+    );
 
-  function handlePostClick(id: string) {
-    onClose();
-    router.push(`/?post=${id}`);
-  }
+  if (isLoading && results.length === 0) return <SkeletonLoading />;
+
+  if (!results || results.length === 0)
+    return (
+      <p className="px-3 py-6 text-center text-sm text-gray-500">
+        No posts found for “{query.trim()}”
+      </p>
+    );
 
   return (
-    <div className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto px-2 py-4">
-      {isLoading && <SpinnerMini />}
-
-      {!isLoading && results.length === 0 && query.length > 0 && (
-        <p className="text-center text-[15px] text-gray-500">No posts found</p>
-      )}
-
-      {!isLoading && query.length === 0 && (
-        <p className="text-center text-[15px] text-gray-500">
-          No recent searches
-        </p>
-      )}
-
-      {!isLoading && results.length > 0 && (
-        <ul className="flex flex-col gap-1">
-          {results.map(({ id, content, createdAt, user, imageId }) => (
-            <li
-              key={id}
-              onClick={() => handlePostClick(id)}
-              className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1 transition hover:bg-gray-200/60"
-            >
-              {imageId ? (
+    <ul className="space-y-0.5">
+      {results.map((post) => (
+        <li key={post.id}>
+          <Link
+            onClick={onSelect}
+            href={`/?post=${post.id}`}
+            className="flex items-center gap-3 rounded-lg p-2 transition hover:bg-gray-100"
+          >
+            {post.imageId ? (
+              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-gray-200">
                 <Image
-                  src={`/api/images/${imageId}`}
-                  width={36}
-                  height={36}
-                  alt="Post image"
-                  className="h-9 w-9 shrink-0 rounded-lg border-2 border-gray-200 object-contain"
+                  src={`/api/images/${post.imageId}`}
+                  alt=""
+                  fill
+                  unoptimized
+                  sizes="48px"
+                  className="object-cover"
                 />
-              ) : (
-                <button
-                  type="button"
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-gray-100"
-                >
-                  <SearchIcon className="h-4.5 w-4.5 stroke-3 text-gray-500" />
-                </button>
-              )}
-
-              <div className="flex flex-1 flex-col">
-                <p className="text-sm font-semibold">{user?.name}</p>
-
-                <p className="flex items-center gap-1 text-xs leading-none whitespace-nowrap text-gray-600">
-                  <span className="leading-none">{content}</span>
-                  <span className="pb-2 text-sm leading-none font-bold">.</span>
-                  <span>{formatPostTime(createdAt)}</span>
-                </p>
               </div>
+            ) : (
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-100">
+                <SearchIcon className="h-4.5 w-4.5 stroke-3 text-gray-500" />
+              </span>
+            )}
 
-              <Image
-                src={user?.image || ""}
-                alt="User avatar"
-                width={36}
-                height={36}
-                className="rounded-lg object-contain"
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">
+                {post?.user?.name ?? "Unknown user"}
+              </p>
+
+              <p className="line-clamp-2 text-sm text-gray-600">
+                <Highlight text={post.content} query={query} />
+              </p>
+            </div>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SkeletonLoading() {
+  return (
+    <div role="status">
+      <span className="sr-only">Searching posts...</span>
+
+      <ul aria-hidden className="space-y-1 p-1">
+        {Array.from({ length: 3 }, (_, i) => (
+          <li
+            key={i}
+            className="flex animate-pulse items-center gap-3 rounded-lg p-2"
+          >
+            <div className="h-12 w-12 shrink-0 rounded-lg bg-gray-200" />
+            <div className="flex-1 space-y-2">
+              <div className="h-3 w-1/3 rounded bg-gray-200" />
+              <div className="h-3 w-4/5 rounded bg-gray-200" />
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
+  );
+}
+
+// Wrap matches in <mark>, case-insensitive
+function Highlight({ text, query }: { text: string; query: string }) {
+  const escaped = query.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (!escaped) return <>{text}</>;
+
+  const parts = text.split(new RegExp(`(${escaped})`, "gi"));
+
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.toLowerCase() === query.trim().toLowerCase() ? (
+          <mark
+            key={i}
+            className="rounded-sm bg-blue-100 text-inherit dark:bg-blue-500/30"
+          >
+            {part}
+          </mark>
+        ) : (
+          part
+        ),
+      )}
+    </>
   );
 }

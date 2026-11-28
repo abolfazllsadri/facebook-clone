@@ -1,12 +1,14 @@
-import { MagnifyingGlassIcon as SearchIcon } from "@heroicons/react/24/outline";
-import { type Dispatch, type SetStateAction } from "react";
+"use client";
+
+import {
+  MagnifyingGlassIcon as SearchIcon,
+  XMarkIcon as CloseIcon,
+} from "@heroicons/react/24/outline";
 
 type SearchInputProps = {
   id: string;
   value: string;
   onChange: (value: string) => void;
-  isFocused: boolean;
-  onIsFocused: Dispatch<SetStateAction<boolean>>;
   onClose: () => void;
   autoFocus?: boolean;
 };
@@ -15,31 +17,40 @@ export default function SearchInput({
   id,
   value,
   onChange,
-  autoFocus = false,
-  isFocused,
-  onIsFocused,
+  onClose,
+  autoFocus,
 }: SearchInputProps) {
   return (
-    <label
-      htmlFor={id}
-      className="flex h-10 w-64 min-w-0 items-center rounded-full bg-gray-200/70 px-4"
-    >
-      {!isFocused && (
-        <SearchIcon className="mr-2 h-4 w-4 shrink-0 stroke-2 text-gray-500 xl:h-4.5 xl:w-4.5" />
-      )}
+    <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full bg-gray-200/60 px-3 focus-within:ring-2 focus-within:ring-blue-500">
+      <SearchIcon className="size-4.5 shrink-0 stroke-2 text-gray-500" />
 
       <input
         id={id}
-        name={id}
-        type="search"
-        value={value}
+        data-no-ring
+        type="text"
+        inputMode="search"
+        enterKeyHint="search"
+        autoComplete="off"
+        spellCheck={false}
         autoFocus={autoFocus}
-        onChange={(e) => onChange(e.target.value)}
-        onFocus={() => onIsFocused(true)}
-        onBlur={() => onIsFocused(false)}
+        aria-label="Search posts"
         placeholder="Search Facebook"
-        className="min-w-0 flex-1 border-none bg-transparent text-sm outline-none sm:text-[15px]"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => e.key === "Escape" && onClose()}
+        className="h-full min-w-0 flex-1 bg-transparent text-sm leading-none outline-none placeholder:text-gray-500"
       />
-    </label>
+
+      {value && (
+        <button
+          type="button"
+          aria-label="Clear search"
+          onClick={() => onChange("")}
+          className="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gray-400/60 text-white transition hover:bg-gray-500/70"
+        >
+          <CloseIcon className="size-3 stroke-3" />
+        </button>
+      )}
+    </div>
   );
 }
